@@ -1,14 +1,12 @@
 
 import {fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
-import type { Actions,PageServerLoad } from './$types';
-
-
+import type { Actions, PageServerLoad } from './$types';
 
 type Workspace={
     _id: string;
-  categories: string[];
-  tiers: {
+    categories: string[];
+    tiers: {
     id: string;
     title: string;
     category: string;
@@ -17,39 +15,22 @@ type Workspace={
     color: string;
   }[];
 
-
-
 };
-export const load:PageServerLoad = async ({ locals}) => {
-
-
-
-
+export const load:PageServerLoad = async ({ locals }) => {
 
     if (!locals.user) {
     redirect(303, "/");
-  }
-
-
-
-
+    }
+  
     const workspace= await db.collection<Workspace>("tierlist_workspaces").findOne({
         _id:locals.user.id
 
     });
-    
 
-    
-
-    
     return{ 
         tiers:  workspace?.tiers ?? [],
         categories: workspace?.categories ?? []
     };
-    
-    
-
-
  };
 
 
@@ -76,8 +57,6 @@ export const actions: Actions = {
     redirect(303, '/tierlists');
   }
 };
-
-
 
 function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'categories'> {
 		if (!value || typeof value !== 'object') return false;

@@ -19,63 +19,8 @@
 		color: string;
 	};
 
-	/* const starterTiers: Tier[] = [
-		{
-			id: 'restaurants',
-			title: 'Restaurants',
-			category: 'Food & drink',
-			items: ['Young Joni', 'Kado no Mise', 'The Nook', 'Hola Arepa'],
-			archived: false,
-			color: 'coral'
-		},
-		{
-			id: 'umn-classes',
-			title: 'UMN Classes',
-			category: 'School',
-			items: ['Human-computer interaction', 'Web development', 'Data structures'],
-			archived: false,
-			color: 'blue'
-		},
-		{
-			id: 'video-games',
-			title: 'Video Games',
-			category: 'Entertainment',
-			items: ['Hades II', 'Stardew Valley', 'Celeste', 'The Legend of Zelda'],
-			archived: false,
-			color: 'purple'
-		},
-		{
-			id: 'netflix-shows',
-			title: 'Netflix Shows',
-			category: 'Entertainment',
-			items: ['The Good Place', 'Blue Eye Samurai', 'One Piece'],
-			archived: false,
-			color: 'pink'
-		},
-		{
-			id: 'christmas-gifts',
-			title: 'Christmas Gifts',
-			category: 'Personal',
-			items: ['A cozy blanket', 'Coffee beans', 'A little surprise'],
-			archived: false,
-			color: 'green'
-		},
-		{
-			id: 'homemade-recipes',
-			title: 'Homemade Recipes',
-			category: 'Food & drink',
-			items: ['Sunday pancakes', 'Miso butter noodles', 'Lemon olive oil cake'],
-			archived: false,
-			color: 'yellow'
-		}
-	]; */
-
-	//let tiers = $state<Tier[]>(starterTiers);
-	//let categories = $state(['Food & drink', 'School', 'Entertainment', 'Personal']);
 	let tiers = $state<Tier[]>(data.tiers);
 	let categories = $state<string[]>(data.categories);
-
-
 
 	let categoryDrafts = $state<string[]>([]);
 	let itemDrafts = $state<Record<string, string>>({});
@@ -88,61 +33,8 @@
 	let tierTitle = $state('');
 	let tierCategory = $state('Personal');
 	let newCategory = $state('');
-	let storageReady = $state(false);
 
 	const categoryColors = ['coral', 'blue', 'purple', 'green', 'yellow', 'pink'];
-
-	/* function isSavedState(value: unknown): value is { tiers: Tier[]; categories: string[] } {
-		if (!value || typeof value !== 'object') return false;
-		const saved = value as Record<string, unknown>;
-
-		return (
-			Array.isArray(saved.tiers) &&
-			saved.tiers.every((entry: unknown) => {
-				if (!entry || typeof entry !== 'object') return false;
-				const tier = entry as Record<string, unknown>;
-				return (
-					typeof tier.id === 'string' &&
-					typeof tier.title === 'string' &&
-					typeof tier.category === 'string' &&
-					Array.isArray(tier.items) &&
-					tier.items.every((item: unknown) => typeof item === 'string') &&
-					typeof tier.archived === 'boolean' &&
-					typeof tier.color === 'string'
-				);
-			}) &&
-			Array.isArray(saved.categories) &&
-			saved.categories.every((category: unknown) => typeof category === 'string')
-		);
-	}
-
-	onMount(() => {
-		try {
-			const saved = localStorage.getItem('tier-everything');
-			if (saved) {
-				const parsed: unknown = JSON.parse(saved);
-				if (isSavedState(parsed)) {
-					tiers = parsed.tiers;
-					categories = parsed.categories;
-				} else {
-					console.error('Saved TierEverything data has an invalid format.');
-				}
-			}
-		} catch (error) {
-			console.error('Could not load saved TierEverything data.', error);
-		} finally {
-			storageReady = true;
-		}
-	});
-
-	$effect(() => {
-		if (!storageReady) return;
-		try {
-			localStorage.setItem('tier-everything', JSON.stringify({ tiers, categories }));
-		} catch (error) {
-			console.error('Could not save TierEverything data.', error);
-		}
-	}); */
 
 	const visibleTiers = $derived(
 		tiers.filter((tier) => {
@@ -304,7 +196,7 @@
 </script>
 
 <svelte:head>
-	<title>TierEverything — your lists, ranked your way</title>
+	<title>TierEverything</title>
 	<meta
 		name="description"
 		content="Make a tier for anything. Keep your favorite lists ranked, organized, and all in one place."
@@ -372,17 +264,12 @@
 			<input type="hidden" name="workspace" value={JSON.stringify({ tiers, categories })} />
 			</form>
 			
-			
-		</div>
-
-		<div class="sidebar-note">
-			<span class="note-sparkle">✳</span>
-			<p>Make a tier for anything.<br />Your little corner of the internet.</p>
 		</div>
 		<div class="sidebar-footer">
-			<span class="avatar avatar-small">Y</span>
 			<div><strong>{theuser?.name}</strong><span>Just for you</span></div>
+			<div>
 			<span class="private-lock" aria-label="Private">⌑</span>
+
 		</div>
 	</aside>
 
@@ -397,27 +284,26 @@
 				</div>
 				<span>Tier<span class="brand-light">Everything</span></span>
 			</div>
-			<label class="search-box">
-				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<circle cx="10.8" cy="10.8" r="6.8" />
-					<path d="m16 16 5 5" />
-				</svg>
-				<input bind:value={query} placeholder="Search your tiers..." aria-label="Search tiers" />
-				<kbd>/</kbd>
-			</label>
-			<button class="avatar profile-avatar" aria-label="Your profile">Y</button>
+			<div>
+				<button
+				class="new-tier-top"
+				onclick={() => {
+				authClient.signOut({
+					fetchOptions: {
+					onSuccess: () => goto("/"),
+					},
+				});
+				}}>
+				<span>Sign Out</span>
+			</button>
+			</div>
 		</header>
 
 		<main class="main-content">
 			<div class="page-intro">
 				<div>
-					<div class="eyebrow">{showArchived ? 'OUT OF SIGHT, STILL YOURS' : 'YOUR PERSONAL RANKING BOARD'}</div>
+					<div class="eyebrow">{showArchived ? 'ARCHIVED' : 'YOUR PERSONAL TIERLIST RANKINGS'}</div>
 					<h1>{showArchived ? 'The archive' : selectedCategory === 'All tiers' ? 'Your tiers' : selectedCategory}</h1>
-					<p>
-						{showArchived
-							? 'A quiet place for tiers you want to keep around.'
-							: 'All the little things you love, in a very particular order.'}
-					</p>
 				</div>
 				<button class="new-tier-top" onclick={openTierModal}><span>+</span> Create a tier</button>
 			</div>
@@ -429,7 +315,7 @@
 					<span class="toolbar-divider">·</span>
 					{showArchived ? 'Archived' : 'Recently updated'}
 				</div>
-				<div class="board-hint"><span>↕</span> Use the arrows to rank items</div>
+				<div class="board-hint"><span>↕</span> Use the arrows to adjust rankings</div>
 			</div>
 
 			{#if visibleTiers.length > 0}
@@ -533,8 +419,7 @@
 			{/if}
 
 			<footer class="board-footer">
-				<span>Made for your very specific opinions.</span>
-				<span><span class="footer-lock">⌑</span> Your tiers stay on this device</span>
+				<span>Tier Everything</span>
 			</footer>
 		</main>
 	</div>
