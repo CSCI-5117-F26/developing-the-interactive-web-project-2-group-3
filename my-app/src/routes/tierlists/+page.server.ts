@@ -27,9 +27,15 @@ export const load:PageServerLoad = async ({ locals }) => {
 
     });
 
-    return{ 
-        tiers:  workspace?.tiers ?? [],
-        categories: workspace?.categories ?? []
+    const tiers = workspace?.tiers ?? [];
+    const categories = [...new Set([
+        ...(workspace?.categories ?? []),
+        ...tiers.map((tier) => tier.category)
+    ])];
+
+    return {
+        tiers,
+        categories
     };
  };
 

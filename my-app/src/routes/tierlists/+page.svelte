@@ -144,10 +144,12 @@
 		);
 	}
 
-	function archiveTier(tierId: string) {
+	async function archiveTier(tierId: string) {
 		tiers = tiers.map((tier) =>
 			tier.id === tierId ? { ...tier, archived: !tier.archived } : tier
 		);
+		await tick();
+		workspaceForm.requestSubmit();
 	}
 
 	function openCategoryModal() {
@@ -327,8 +329,8 @@
 								<div class="card-actions">
 									<button
 										class="archive-button"
+										data-tooltip="Edit"
 										aria-label={`Edit ${tier.title}`}
-										title="Edit tier"
 										onclick={() => openEditTier(tier)}
 									>
 										<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -337,8 +339,8 @@
 									</button>
 									<button
 										class="archive-button"
-										aria-label={tier.archived ? `Restore ${tier.title}` : `Archive ${tier.title}`}
-										title={tier.archived ? 'Restore tier' : 'Archive tier'}
+										data-tooltip={showArchived ? 'Unarchive' : 'Archive'}
+										aria-label={`${showArchived ? 'Unarchive' : 'Archive'} ${tier.title}`}
 										onclick={() => archiveTier(tier.id)}
 									>
 										{#if tier.archived}
@@ -459,7 +461,7 @@
 			<button class="modal-close" aria-label="Close dialog" onclick={() => (showCategoryModal = false)}>×</button>
 			<div class="modal-kicker">MAKE IT YOURS</div>
 			<h2 id="category-title">Edit your categories</h2>
-			<p>Rename a category or add a new one to keep things feeling organized.</p>
+			<p>Rename or add categories here, then save to apply your changes.</p>
 			<form onsubmit={saveCategories}>
 				<div class="category-edit-list">
 					{#each categoryDrafts as category, index}
@@ -1074,6 +1076,7 @@
 	}
 
 	.archive-button {
+		position: relative;
 		display: grid;
 		width: 27px;
 		height: 27px;
@@ -1083,6 +1086,36 @@
 		background: transparent;
 		color: #a0a097;
 		cursor: pointer;
+	}
+
+	.archive-button::after {
+		position: absolute;
+		top: calc(100% + 6px);
+		right: 0;
+		z-index: 5;
+		padding: 5px 8px;
+		border-radius: 5px;
+		background: #252720;
+		color: #fff;
+		content: attr(data-tooltip);
+		font-size: 10px;
+		font-weight: 600;
+		line-height: 1.2;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-3px);
+		transition:
+			opacity 120ms ease,
+			transform 120ms ease;
+		visibility: hidden;
+	}
+
+	.archive-button:hover::after,
+	.archive-button:focus-visible::after {
+		opacity: 1;
+		transform: translateY(0);
+		visibility: visible;
 	}
 
 	.archive-button:hover {
@@ -1533,10 +1566,44 @@
 		}
 
 		.primary-nav .nav-count,
-		.sidebar-section,
 		.sidebar-note,
 		.sidebar-footer {
 			display: none;
+		}
+
+		.sidebar-section {
+			display: block;
+			margin-top: 8px;
+			padding-top: 8px;
+		}
+
+		.section-heading {
+			padding: 0 2px;
+		}
+
+		.category-nav {
+			display: flex;
+			gap: 4px;
+			margin-top: 5px;
+			overflow-x: auto;
+			padding-bottom: 2px;
+		}
+
+		.category-nav button {
+			width: auto;
+			height: 31px;
+			flex: 0 0 auto;
+			gap: 6px;
+			padding: 0 8px;
+		}
+
+		.category-nav .nav-count {
+			display: none;
+		}
+
+		.add-category-button {
+			margin: 4px 0 0 2px;
+			padding: 3px 0;
 		}
 
 		.workspace {
