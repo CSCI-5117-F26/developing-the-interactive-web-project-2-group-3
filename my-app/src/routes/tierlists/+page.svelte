@@ -1,8 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { setContext } from 'svelte';
+	import { setContext,tick } from 'svelte';
 	import { goto } from "$app/navigation";
 	import { authClient } from "#lib/auth.client.ts";
+	import type { PageProps } from './$types';
+
+
+	let workspaceForm: HTMLFormElement;
+
+	let { data }: PageProps = $props();
 
 	type Tier = {
 		id: string;
@@ -13,7 +19,7 @@
 		color: string;
 	};
 
-	const starterTiers: Tier[] = [
+	/* const starterTiers: Tier[] = [
 		{
 			id: 'restaurants',
 			title: 'Restaurants',
@@ -62,10 +68,15 @@
 			archived: false,
 			color: 'yellow'
 		}
-	];
+	]; */
 
-	let tiers = $state<Tier[]>(starterTiers);
-	let categories = $state(['Food & drink', 'School', 'Entertainment', 'Personal']);
+	//let tiers = $state<Tier[]>(starterTiers);
+	//let categories = $state(['Food & drink', 'School', 'Entertainment', 'Personal']);
+	let tiers = $state<Tier[]>(data.tiers);
+	let categories = $state<string[]>(data.categories);
+
+
+
 	let categoryDrafts = $state<string[]>([]);
 	let itemDrafts = $state<Record<string, string>>({});
 	let query = $state('');
@@ -81,7 +92,7 @@
 
 	const categoryColors = ['coral', 'blue', 'purple', 'green', 'yellow', 'pink'];
 
-	function isSavedState(value: unknown): value is { tiers: Tier[]; categories: string[] } {
+	/* function isSavedState(value: unknown): value is { tiers: Tier[]; categories: string[] } {
 		if (!value || typeof value !== 'object') return false;
 		const saved = value as Record<string, unknown>;
 
@@ -131,7 +142,7 @@
 		} catch (error) {
 			console.error('Could not save TierEverything data.', error);
 		}
-	});
+	}); */
 
 	const visibleTiers = $derived(
 		tiers.filter((tier) => {
@@ -160,7 +171,7 @@
 		showTierModal = true;
 	}
 
-	function createTier(event: SubmitEvent) {
+	async function createTier(event: SubmitEvent) {
 		event.preventDefault();
 		const title = tierTitle.trim();
 		if (!title) return;
@@ -179,9 +190,11 @@
 		showArchived = false;
 		selectedCategory = 'All tiers';
 		showTierModal = false;
+		await tick();
+  		workspaceForm.requestSubmit();
 	}
 
-	function saveTier(event: SubmitEvent) {
+	async function saveTier(event: SubmitEvent) {
 		if (!editingTierId) {
 			createTier(event);
 			return;
@@ -204,9 +217,11 @@
 		);
 		showTierModal = false;
 		editingTierId = null;
+		await tick();
+		workspaceForm.requestSubmit();
 	}
 
-	function addItem(tierId: string, event: SubmitEvent) {
+	async function addItem(tierId: string, event: SubmitEvent) {
 		event.preventDefault();
 		const text = itemDrafts[tierId]?.trim();
 		if (!text) return;
@@ -214,6 +229,8 @@
 			tier.id === tierId ? { ...tier, items: [...tier.items, text] } : tier
 		);
 		itemDrafts[tierId] = '';
+		await tick();
+  		workspaceForm.requestSubmit();
 	}
 
 	function moveItem(tierId: string, itemIndex: number, direction: -1 | 1) {
@@ -247,7 +264,7 @@
 		showCategoryModal = true;
 	}
 
-	function saveCategories(event: SubmitEvent) {
+	async function saveCategories(event: SubmitEvent) {
 		event.preventDefault();
 		const nextCategories = categoryDrafts.map((category) => category.trim()).filter(Boolean);
 		const uniqueCategories = [...new Set(nextCategories)];
@@ -265,6 +282,8 @@
 			selectedCategory === 'All tiers' ? selectedCategory : (categoryMap.get(selectedCategory) ?? 'All tiers');
 		if (!categories.includes(tierCategory)) tierCategory = categories[0];
 		showCategoryModal = false;
+		await tick();
+		workspaceForm.requestSubmit();
 	}
 
 	function addCategory() {
@@ -349,6 +368,11 @@
 				{/each}
 			</div>
 			<button class="add-category-button" onclick={openCategoryModal}>+ Edit categories</button>
+			<form hidden method="POST" action="?/saveWorkspace" bind:this={workspaceForm}>
+			<input type="hidden" name="workspace" value={JSON.stringify({ tiers, categories })} />
+			</form>
+			
+			
 		</div>
 
 		<div class="sidebar-note">
