@@ -4,6 +4,7 @@
 	import { authClient } from "#lib/auth.client.ts";
 	import type { PageProps } from './$types';
 	import TierList from '#lib/components/Tierlist.svelte';
+	import { enhance } from '$app/forms';
 
 
 	let workspaceForm: HTMLFormElement;
@@ -236,10 +237,20 @@
 				{/each}
 			</div>
 			<button class="add-category-button" onclick={openCategoryModal}>+ Edit categories</button>
-			<form hidden method="POST" action="?/saveWorkspace" bind:this={workspaceForm}>
-			<input type="hidden" name="workspace" value={JSON.stringify({ tiers, categories })} />
+			<form hidden method="POST" action="?/saveWorkspace" bind:this={workspaceForm} use:enhance={() => {
+				return async ({ result, update }) => {
+					if (
+						result.type === 'redirect' &&
+						result.location === '/tierlists'
+					) {
+						return;
+					}
+
+					await update();
+				};
+			}}>
+				<input type="hidden" name="workspace" value={JSON.stringify({ tiers, categories })}/>
 			</form>
-			
 		</div>
 		<div class="sidebar-footer">
 			<div><strong>{theuser?.name}</strong><span>Just for you</span></div>
