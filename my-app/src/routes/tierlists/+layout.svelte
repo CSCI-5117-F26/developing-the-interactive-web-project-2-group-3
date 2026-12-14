@@ -192,6 +192,7 @@
 				onclick={() => {
 					showArchived = false;
 					selectedCategory = 'All tiers';
+					goto('/tierlists');
 				}}
 			>
 				<span class="nav-icon grid-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -203,6 +204,7 @@
 				onclick={() => {
 					showArchived = true;
 					selectedCategory = 'All tiers';
+					goto('/tierlists');
 				}}
 			>
 				<span class="nav-icon" aria-hidden="true">↗</span>
@@ -225,6 +227,7 @@
 						onclick={() => {
 							showArchived = false;
 							selectedCategory = category;
+							goto('/tierlists');
 						}}
 					>
 						<span class="category-dot dot-{categoryColors[index % categoryColors.length]}"></span>
