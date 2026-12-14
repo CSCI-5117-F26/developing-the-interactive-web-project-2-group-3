@@ -1,8 +1,6 @@
-
 import {fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
-import type { Actions, PageServerLoad } from './$types';
-
+import type { Actions } from './$types';
 type Workspace={
     _id: string;
     categories: string[];
@@ -16,30 +14,6 @@ type Workspace={
   }[];
 
 };
-export const load:PageServerLoad = async ({ locals }) => {
-
-    if (!locals.user) {
-    redirect(303, "/");
-    }
-  
-    const workspace= await db.collection<Workspace>("tierlist_workspaces").findOne({
-        _id:locals.user.id
-
-    });
-
-    const tiers = workspace?.tiers ?? [];
-    const categories = [...new Set([
-        ...(workspace?.categories ?? []),
-        ...tiers.map((tier) => tier.category)
-    ])];
-
-    return {
-        tiers,
-        categories
-    };
- };
-
-
 export const actions: Actions = {
   saveWorkspace: async({ request, locals }) => {
     if (!locals.user)redirect(303, '/');
