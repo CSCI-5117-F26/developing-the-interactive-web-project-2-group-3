@@ -103,6 +103,7 @@
         />
         <button type="submit" aria-label={`Add item to ${tier.title}`}>↵</button>
     </form>
+    <a href={`/tierlists/${tier.id}`} class="view-tier-button">View tier list →</a>
 </article>
 
 <style>
@@ -378,6 +379,23 @@
     .add-item-form button:hover {
         background: #edf2f8;
         color: #183153;
+    }
+    .view-tier-button {
+        display: block;
+        margin-top: 12px;
+        padding: 9px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        color: #183153;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .view-tier-button:hover {
+        background: #edf2f8;
+        border-color: #183153;
     }
 
     @media (max-width: 520px) {
