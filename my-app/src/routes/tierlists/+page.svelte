@@ -910,271 +910,6 @@
 		gap: 15px;
 	}
 
-	.tier-card {
-		min-width: 0;
-		padding: 17px 17px 13px;
-		border: 1px solid #e9e7df;
-		border-radius: 9px;
-		background: #fffefa;
-		box-shadow: 0 2px 6px #30302006;
-		transition:
-			border-color 160ms ease,
-			box-shadow 160ms ease,
-			transform 160ms ease;
-	}
-
-	.tier-card:hover {
-		transform: translateY(-2px);
-		border-color: #dcd9ce;
-		box-shadow: 0 7px 18px #3030200c;
-	}
-
-	.card-topline {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.card-actions {
-		display: flex;
-		align-items: center;
-		gap: 2px;
-	}
-
-	.tier-category {
-		padding: 4px 7px;
-		border-radius: 4px;
-		font-size: 9px;
-		font-weight: 650;
-	}
-
-	.category-coral {
-		background: #f9eee8;
-		color: #ad6d56;
-	}
-
-	.category-blue {
-		background: #edf2f7;
-		color: #64819d;
-	}
-
-	.category-purple {
-		background: #f1edf6;
-		color: #85719e;
-	}
-
-	.category-pink {
-		background: #f7edf0;
-		color: #a26d7f;
-	}
-
-	.category-green {
-		background: #edf3ec;
-		color: #648265;
-	}
-
-	.category-yellow {
-		background: #f7f1e4;
-		color: #9d8150;
-	}
-
-	.archive-button {
-		position: relative;
-		display: grid;
-		width: 27px;
-		height: 27px;
-		place-items: center;
-		border: 0;
-		border-radius: 5px;
-		background: transparent;
-		color: #a0a097;
-		cursor: pointer;
-	}
-
-	.archive-button::after {
-		position: absolute;
-		top: calc(100% + 6px);
-		right: 0;
-		z-index: 5;
-		padding: 5px 8px;
-		border-radius: 5px;
-		background: #252720;
-		color: #fff;
-		content: attr(data-tooltip);
-		font-size: 10px;
-		font-weight: 600;
-		line-height: 1.2;
-		white-space: nowrap;
-		opacity: 0;
-		pointer-events: none;
-		transform: translateY(-3px);
-		transition:
-			opacity 120ms ease,
-			transform 120ms ease;
-		visibility: hidden;
-	}
-
-	.archive-button:hover::after,
-	.archive-button:focus-visible::after {
-		opacity: 1;
-		transform: translateY(0);
-		visibility: visible;
-	}
-
-	.archive-button:hover {
-		background: #f3f2ec;
-		color: #53564b;
-	}
-
-	.archive-button svg {
-		width: 15px;
-		height: 15px;
-		stroke: currentColor;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-width: 1.5;
-	}
-
-	.tier-card h2 {
-		overflow: hidden;
-		margin: 10px 0 3px;
-		font-family: Georgia, "Times New Roman", serif;
-		font-size: 19px;
-		font-weight: 500;
-		letter-spacing: -0.25px;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.items-count {
-		color: #a1a198;
-		font-size: 9px;
-	}
-
-	.ranked-items {
-		display: grid;
-		gap: 0;
-		margin: 12px 0 8px;
-		padding: 0;
-		list-style: none;
-	}
-
-	.ranked-items li {
-		display: flex;
-		min-height: 31px;
-		align-items: center;
-		gap: 9px;
-		border-bottom: 1px solid #f0efe9;
-	}
-
-	.rank-number {
-		width: 19px;
-		color: #b0b0a7;
-		font: 9px ui-monospace, monospace;
-	}
-
-	.item-name {
-		overflow: hidden;
-		flex: 1;
-		color: #55574e;
-		font-size: 10px;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.rank-controls {
-		display: flex;
-		gap: 2px;
-		opacity: 0;
-		transition: opacity 120ms ease;
-	}
-
-	.ranked-items li:hover .rank-controls,
-	.rank-controls:focus-within {
-		opacity: 1;
-	}
-
-	.rank-controls button {
-		display: grid;
-		width: 18px;
-		height: 18px;
-		place-items: center;
-		border: 0;
-		border-radius: 4px;
-		background: #f4f3ee;
-		color: #64665c;
-		font-size: 11px;
-		cursor: pointer;
-	}
-
-	.rank-controls button:disabled {
-		color: #d2d1c9;
-		cursor: default;
-	}
-
-	.rank-controls .delete-item-button {
-		margin-left: 3px;
-		color: #a77a70;
-		font-size: 15px;
-	}
-
-	.rank-controls .delete-item-button:hover {
-		background: #f7eae6;
-		color: #a34f3e;
-	}
-
-	.add-item-form {
-		display: flex;
-		height: 30px;
-		align-items: center;
-		gap: 7px;
-		margin-top: 5px;
-		padding: 0 7px;
-		border: 1px dashed #e6e4dc;
-		border-radius: 5px;
-		color: #a1a198;
-	}
-
-	.add-item-form:focus-within {
-		border-color: #a9b89f;
-		background: #fff;
-	}
-
-	.item-plus {
-		font-size: 15px;
-	}
-
-	.add-item-form input {
-		width: 100%;
-		min-width: 0;
-		border: 0;
-		outline: 0;
-		background: transparent;
-		color: #42443c;
-		font-size: 10px;
-	}
-
-	.add-item-form input::placeholder {
-		color: #aaa99f;
-	}
-
-	.add-item-form button {
-		width: 20px;
-		height: 21px;
-		flex: 0 0 20px;
-		border: 0;
-		border-radius: 4px;
-		background: transparent;
-		color: #aaa99f;
-		font-size: 13px;
-		cursor: pointer;
-	}
-
-	.add-item-form button:hover {
-		background: #edf1e9;
-		color: #53644c;
-	}
-
 	.add-card {
 		display: flex;
 		min-height: 147px;
@@ -1581,14 +1316,6 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.tier-card {
-			padding: 16px;
-		}
-
-		.rank-controls {
-			opacity: 1;
-		}
-
 		.add-card {
 			min-height: 110px;
 		}
@@ -1616,7 +1343,6 @@
 
 	.sidebar,
 	.topbar,
-	.tier-card,
 	.add-card,
 	.sidebar-note,
 	.modal {
@@ -1673,7 +1399,6 @@
 	.brand-light,
 	.eyebrow,
 	.modal-kicker,
-	.items-count,
 	.result-label,
 	.board-hint,
 	.board-footer,
@@ -1682,7 +1407,6 @@
 	}
 
 	h1,
-	.tier-card h2,
 	.modal h2,
 	.empty-state h2 {
 		font-family: Arial, Helvetica, sans-serif;
@@ -1698,62 +1422,6 @@
 		gap: 12px;
 	}
 
-	.tier-card {
-		border: 1px solid #ddd;
-		border-radius: 4px;
-	}
-
-	.tier-card:hover {
-		transform: none;
-		border-color: #bbb;
-		box-shadow: none;
-	}
-
-	.tier-card h2 {
-		font-size: 16px;
-		font-weight: 600;
-	}
-
-	.tier-category {
-		border-radius: 2px;
-	}
-
-	.category-coral {
-		background: #f9eee8;
-		color: #ad6d56;
-	}
-
-	.category-blue {
-		background: #edf2f7;
-		color: #64819d;
-	}
-
-	.category-purple {
-		background: #f1edf6;
-		color: #85719e;
-	}
-
-	.category-pink {
-		background: #f7edf0;
-		color: #a26d7f;
-	}
-
-	.category-green {
-		background: #edf3ec;
-		color: #648265;
-	}
-
-	.category-yellow {
-		background: #f7f1e4;
-		color: #9d8150;
-	}
-
-	.ranked-items li {
-		border-color: #eee;
-	}
-
-	.rank-controls button,
-	.add-item-form,
 	.search-box,
 	.modal-input,
 	.small-add-button,
@@ -1768,8 +1436,7 @@
 	}
 
 	.search-box:focus-within,
-	.modal-input:focus,
-	.add-item-form:focus-within {
+	.modal-input:focus {
 		border-color: #557398;
 		box-shadow: 0 0 0 2px #18315318;
 	}
@@ -1782,9 +1449,7 @@
 
 	.nav-icon,
 	.category-nav button.active .nav-count,
-	.rank-number,
 	.note-sparkle,
-	.item-plus,
 	.footer-lock {
 		color: #183153;
 	}
@@ -1794,29 +1459,10 @@
 		outline-offset: 2px;
 	}
 
-	.rank-controls button:hover,
-	.add-item-form button:hover {
-		background: #edf2f8;
-		color: #183153;
-	}
-
-	.rank-controls .delete-item-button {
-		color: #a77a70;
-	}
-
-	.rank-controls .delete-item-button:hover {
-		background: #f7eae6;
-		color: #a34f3e;
-	}
-
 	.search-box kbd {
 		border-color: #ddd;
 		border-radius: 2px;
 		background: #fff;
-	}
-
-	.add-item-form {
-		border-color: #ddd;
 	}
 
 	.add-card {
@@ -1838,7 +1484,6 @@
 
 	.sidebar,
 	.topbar,
-	.tier-card,
 	.add-card,
 	.modal,
 	.create-button,
