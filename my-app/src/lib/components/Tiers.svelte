@@ -18,6 +18,34 @@
         { label: 'D', color: '#bfff7f' },
         { label: 'F', color: '#7fbfff' }
     ];
+    let rankedItems = $state(
+        tier.items.map((item, index) => ({
+            id: index,
+            name: item,
+            rank: 'unranked'
+        }))
+    );
+    let draggedItemId = $state<number | null>(null);
+    let hoveredRank = $state<string | null>(null);
+
+    function startDrag(event: DragEvent, id: number) {
+        draggedItemId = id;
+        event.dataTransfer?.setData('text/plain', String(id));
+    }
+
+    function dragOver(event: DragEvent, rank: string) {
+        event.preventDefault();
+        hoveredRank = rank;
+    }
+    function dropItem(event: DragEvent,rank: string) {
+        event.preventDefault();
+        rankedItems = rankedItems.map((item) => item.id === draggedItemId ? { ...item, rank } :item);
+        endDrag();
+    }
+    function endDrag() {
+        draggedItemId = null;
+        hoveredRank = null;
+    }
 </script>
 <div class="tier-board">
     {#each ranks as rank (rank.label)}
@@ -26,14 +54,37 @@
                 {rank.label}
             </div>
 
-            <div class="tier-items"></div>
+            <div class="tier-items" class:drag-over={hoveredRank === rank.label} role="group" aria-label={`${rank.label} tier`}
+                ondragover={(event) => dragOver(event, rank.label)}
+                ondrop={(event) => dropItem(event, rank.label)}>
+
+                {#each rankedItems.filter(item => item.rank === rank.label) as item (item.id)}
+                    <div class="rank-item" draggable="true" ondragstart={(event) => startDrag(event, item.id)} ondragend={endDrag}>
+                        {item.name}
+                    </div>
+                {/each}
+            </div>
         </div>
     {/each}
 </div>
 <section class="unranked-section">
-    <div class="unranked-items">
-        {#each tier.items as item}
-            <div class="rank-item">{item}</div>
+    <div
+        class="unranked-items"
+        class:drag-over={hoveredRank === 'unranked'}
+        role="group"
+        aria-label="Unranked items"
+        ondragover={(event) => dragOver(event, 'unranked')}
+        ondrop={(event) => dropItem(event, 'unranked')}
+    >
+        {#each rankedItems.filter(item => item.rank === 'unranked') as item (item.id)}
+            <div
+                class="rank-item"
+                draggable="true"
+                ondragstart={(event) => startDrag(event, item.id)}
+                ondragend={endDrag}
+            >
+                {item.name}
+            </div>
         {/each}
     </div>
 </section>
@@ -87,5 +138,24 @@
         background: #edf2f8;
         color: #183153;
         border-radius: 4px;
+    }
+    .rank-item {
+        cursor: grab;
+        user-select: none;
+    }
+
+    .rank-item:active {
+        cursor: grabbing;
+    }
+
+    .tier-items {
+        align-items: flex-start;
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .drag-over {
+        outline: 2px dashed #7599bc;
+        outline-offset: -2px;
     }
 </style>
