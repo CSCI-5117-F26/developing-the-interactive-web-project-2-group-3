@@ -13,7 +13,10 @@
         color: string;
     };
 
-    let { tier }: { tier: Tier } = $props();
+    let { tier, onUpdate }: {
+        tier: Tier;
+        onUpdate: (tier: Tier) => Promise<void>;
+    } = $props();
 
     const ranks = [
         { label: 'S', color: '#ff7f7f' },
@@ -38,7 +41,9 @@
     }
     function dropItem(event: DragEvent, rank: TierItem['rank']) {
         event.preventDefault();
+        if (draggedItemId === null) return;
         rankedItems = rankedItems.map((item) => item.id === draggedItemId ? { ...item, rank } :item);
+        onUpdate({...tier, items: rankedItems});
         endDrag();
     }
     function endDrag() {

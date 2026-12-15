@@ -26,6 +26,7 @@
 
     const workspace = getContext<{
         tiers: Tier[];
+        updateTier: (tier: Tier) => Promise<void>;
     }>('workspace');
 
     const tier = $derived(
@@ -106,7 +107,7 @@
         <p>Category: {tier.category}</p>
 
         <div id="tierboard">
-            <Board {tier}/>
+            <Board {tier} onUpdate={workspace.updateTier}/>
         </div>
     {:else}
         <h1>Tier list not found</h1>
