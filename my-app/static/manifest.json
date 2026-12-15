@@ -22,5 +22,5 @@
   "start_url": ".",
   "display": "standalone",
   "theme_color": "black",
-  "background_color": "white"
+  "background_color": "#1a1a2e"
 }
