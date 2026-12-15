@@ -1,6 +1,11 @@
 import {fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
 import type { Actions } from './$types';
+type TierItem = {
+    id: string;
+    name: string;
+    rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
+};
 type Workspace={
     _id: string;
     categories: string[];
@@ -8,7 +13,7 @@ type Workspace={
     id: string;
     title: string;
     category: string;
-    items: string[];
+    items: (string | TierItem)[];
     archived: boolean;
     color: string;
   }[];
@@ -52,7 +57,7 @@ function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'catego
 					typeof tier.title === 'string' &&
 					typeof tier.category === 'string' &&
 					Array.isArray(tier.items) &&
-					tier.items.every((item: unknown) => typeof item === 'string') &&
+					tier.items.every(isValidItem) &&
 					typeof tier.archived === 'boolean' &&
 					typeof tier.color === 'string'
 				);
@@ -61,3 +66,10 @@ function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'catego
 			saved.categories.every((category: unknown) => typeof category === 'string')
 		);
 	};
+  function isValidItem(value: unknown): boolean {
+    if (typeof value === 'string') return true;
+    if (!value || typeof value !== 'object') return false;
+    const item = value as Record<string, unknown>;
+    return (typeof item.id === 'string' && typeof item.name === 'string' && typeof item.rank === 'string' &&
+      ['S', 'A', 'B', 'C', 'D', 'F', 'unranked'].includes(item.rank));
+}
