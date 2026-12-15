@@ -7,7 +7,7 @@
         if (!text) return;
         onUpdate({
             ...tier,
-            items: [...tier.items, text]
+            items: [...tier.items, { id: crypto.randomUUID(), name: text, rank: 'unranked'}]
         });
 
         itemDraft = '';
@@ -68,25 +68,25 @@
     <div class="items-count">{tier.items.length} ranked {tier.items.length === 1 ? 'item' : 'items'}</div>
 
     <ol class="ranked-items">
-        {#each tier.items as item, index (item + index)}
+        {#each tier.items as item, index (item.id)}
             <li>
                 <span class="rank-number">{String(index + 1).padStart(2, '0')}</span>
-                <span class="item-name">{item}</span>
+                <span class="item-name">{item.name}</span>
                 <div class="rank-controls">
                     <button
-                        aria-label={`Move ${item} up`}
+                        aria-label={`Move ${item.name} up`}
                         disabled={index === 0}
                         onclick={() => moveItem(index, -1)}
                     >↑</button>
                     <button
-                        aria-label={`Move ${item} down`}
+                        aria-label={`Move ${item.name} down`}
                         disabled={index === tier.items.length - 1}
                         onclick={() => moveItem(index, 1)}
                     >↓</button>
                     <button
                         class="delete-item-button"
-                        aria-label={`Delete ${item}`}
-                        title={`Delete ${item}`}
+                        aria-label={`Delete ${item.name}`}
+                        title={`Delete ${item.name}`}
                         onclick={() => deleteItem(index)}
                     >×</button>
                 </div>

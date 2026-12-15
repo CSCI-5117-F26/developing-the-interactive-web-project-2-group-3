@@ -1,12 +1,16 @@
 <script lang="ts">
     import { getContext } from 'svelte';
     import TierList from '#lib/components/Tierlist.svelte';
-
+	type TierItem = {
+		id: string;
+		name: string;
+		rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
+	};
     type Tier = {
         id: string;
         title: string;
         category: string;
-        items: string[];
+        items: TierItem[];
         archived: boolean;
         color: string;
     };
@@ -38,8 +42,8 @@
                 !query.trim() ||
                 tier.title.toLowerCase().includes(query.trim().toLowerCase()) ||
                 tier.items.some((item) =>
-                    item.toLowerCase().includes(query.trim().toLowerCase())
-                );
+					item.name.toLowerCase().includes(query.trim().toLowerCase())
+				);
 
             return matchesArchive && matchesCategory && matchesSearch;
         })

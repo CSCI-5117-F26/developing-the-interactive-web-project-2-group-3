@@ -13,7 +13,7 @@ type Workspace={
     id: string;
     title: string;
     category: string;
-    items: (string | TierItem)[];
+    items: TierItem[];
     archived: boolean;
     color: string;
   }[];
@@ -67,7 +67,6 @@ function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'catego
 		);
 	};
   function isValidItem(value: unknown): boolean {
-    if (typeof value === 'string') return true;
     if (!value || typeof value !== 'object') return false;
     const item = value as Record<string, unknown>;
     return (typeof item.id === 'string' && typeof item.name === 'string' && typeof item.rank === 'string' &&

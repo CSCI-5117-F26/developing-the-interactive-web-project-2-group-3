@@ -1,6 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
 import type { LayoutServerLoad } from './$types';
+type TierItem = {
+    id: string;
+    name: string;
+    rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
+};
 
 type Workspace = {
     _id: string;
@@ -9,7 +14,7 @@ type Workspace = {
         id: string;
         title: string;
         category: string;
-        items: string[];
+        items: (string | TierItem)[];
         archived: boolean;
         color: string;
     }[];
@@ -26,7 +31,14 @@ export const load: LayoutServerLoad = async ({ locals }) => {
         _id: locals.user.id
     });
 
-    const tiers = workspace?.tiers ?? [];
+    const tiers = (workspace?.tiers ?? []).map((tier) => ({
+        ...tier,
+        items: tier.items.map((item) =>
+            typeof item === 'string'
+                ? { id: crypto.randomUUID(), name: item, rank: 'unranked' as const }
+                : item
+        )
+    }));
     const categories = [...new Set([
         ...(workspace?.categories ?? []),
         ...tiers.map((tier) => tier.category)

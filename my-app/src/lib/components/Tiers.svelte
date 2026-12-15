@@ -1,9 +1,14 @@
 <script lang="ts">
+    type TierItem = {
+        id: string;
+        name: string;
+        rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
+    };
     type Tier = {
         id: string;
         title: string;
         category: string;
-        items: string[];
+        items: TierItem[];
         archived: boolean;
         color: string;
     };
@@ -17,18 +22,12 @@
         { label: 'C', color: '#ffff7f' },
         { label: 'D', color: '#bfff7f' },
         { label: 'F', color: '#7fbfff' }
-    ];
-    let rankedItems = $state(
-        tier.items.map((item, index) => ({
-            id: index,
-            name: item,
-            rank: 'unranked'
-        }))
-    );
-    let draggedItemId = $state<number | null>(null);
+    ] as const;
+    let rankedItems = $state<TierItem[]>(tier.items.map((item) => ({ ...item })));
+    let draggedItemId = $state<string | null>(null);
     let hoveredRank = $state<string | null>(null);
 
-    function startDrag(event: DragEvent, id: number) {
+    function startDrag(event: DragEvent, id: string){
         draggedItemId = id;
         event.dataTransfer?.setData('text/plain', String(id));
     }
@@ -37,7 +36,7 @@
         event.preventDefault();
         hoveredRank = rank;
     }
-    function dropItem(event: DragEvent,rank: string) {
+    function dropItem(event: DragEvent, rank: TierItem['rank']) {
         event.preventDefault();
         rankedItems = rankedItems.map((item) => item.id === draggedItemId ? { ...item, rank } :item);
         endDrag();
@@ -59,7 +58,7 @@
                 ondrop={(event) => dropItem(event, rank.label)}>
 
                 {#each rankedItems.filter(item => item.rank === rank.label) as item (item.id)}
-                    <div class="rank-item" draggable="true" ondragstart={(event) => startDrag(event, item.id)} ondragend={endDrag}>
+                    <div class="rank-item" draggable="true" role="group" ondragstart={(event) => startDrag(event, item.id)} ondragend={endDrag}>
                         {item.name}
                     </div>
                 {/each}
@@ -80,6 +79,7 @@
             <div
                 class="rank-item"
                 draggable="true"
+                role="group"
                 ondragstart={(event) => startDrag(event, item.id)}
                 ondragend={endDrag}
             >
@@ -117,9 +117,6 @@
     }
     .unranked-section {
         margin-top: 24px;
-    }
-    .unranked-section h2 {
-        font-size: 18px;
     }
     .unranked-items {
         display: flex;

@@ -10,11 +10,16 @@
 	import { Input } from "#lib/components/ui/input/index.js";
 	import { Label } from "#lib/components/ui/label/index.js";
 
+    type TierItem = {
+		id: string;
+		name: string;
+		rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
+	};
     type Tier = {
         id: string;
         title: string;
         category: string;
-        items: string[];
+        items: TierItem[];
         archived: boolean;
         color: string;
     };

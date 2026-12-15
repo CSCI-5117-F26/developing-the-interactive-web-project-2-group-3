@@ -10,12 +10,16 @@
 	let workspaceForm: HTMLFormElement;
 
 	let { data, children }: LayoutProps = $props();
-
+	type TierItem = {
+		id: string;
+		name: string;
+		rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
+	};
 	type Tier = {
 		id: string;
 		title: string;
 		category: string;
-		items: string[];
+		items: TierItem[];
 		archived: boolean;
 		color: string;
 	};
