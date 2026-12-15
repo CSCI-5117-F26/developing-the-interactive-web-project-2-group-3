@@ -26,7 +26,7 @@
         { label: 'D', color: '#bfff7f' },
         { label: 'F', color: '#7fbfff' }
     ] as const;
-    let rankedItems = $state<TierItem[]>(tier.items.map((item) => ({ ...item })));
+    const rankedItems = $derived(tier.items);
     let draggedItemId = $state<string | null>(null);
     let hoveredRank = $state<string | null>(null);
 
@@ -42,8 +42,8 @@
     function dropItem(event: DragEvent, rank: TierItem['rank']) {
         event.preventDefault();
         if (draggedItemId === null) return;
-        rankedItems = rankedItems.map((item) => item.id === draggedItemId ? { ...item, rank } :item);
-        onUpdate({...tier, items: rankedItems});
+        const updatedItems = rankedItems.map((item) => item.id === draggedItemId ? { ...item, rank }: item);
+        onUpdate({...tier, items: updatedItems});
         endDrag();
     }
     function endDrag() {
