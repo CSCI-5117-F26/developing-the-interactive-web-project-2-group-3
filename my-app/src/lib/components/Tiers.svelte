@@ -1,4 +1,5 @@
 <script lang="ts">
+import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
     type TierItem = {
         id: string;
         name: string;
@@ -26,30 +27,40 @@
         { label: 'D', color: '#bfff7f' },
         { label: 'F', color: '#7fbfff' }
     ] as const;
-    const rankedItems = $derived(tier.items);
-    let draggedItemId = $state<string | null>(null);
-    let hoveredRank = $state<string | null>(null);
+    type Rank=TierItem['rank']
 
-    function startDrag(event: DragEvent, id: string){
-        draggedItemId = id;
-        event.dataTransfer?.setData('text/plain', String(id));
-    }
+    let previewByRank = $state<Partial<Record<Rank,TierItem[]>>>({});
+    function itemsFor(rank: Rank) {
+    return previewByRank[rank] ?? tier.items.filter((item) => item.rank === rank);
+}
 
-    function dragOver(event: DragEvent, rank: string) {
-        event.preventDefault();
-        hoveredRank = rank;
+function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
+
+    previewByRank[rank] = event.detail.items;
+}
+function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
+    const { items, info } =event.detail;
+    const itemIsInRow= items.some((item) =>item.id === info.id);
+
+    if (info.trigger ===TRIGGERS.DROPPED_INTO_ANOTHER && !itemIsInRow){
+        return;
     }
-    function dropItem(event: DragEvent, rank: TierItem['rank']) {
-        event.preventDefault();
-        if (draggedItemId === null) return;
-        const updatedItems = rankedItems.map((item) => item.id === draggedItemId ? { ...item, rank }: item);
-        onUpdate({...tier, items: updatedItems});
-        endDrag();
+    
+    previewByRank = {};
+
+    const movedItem = tier.items.find((item) => item.id === info.id);
+    if (!itemIsInRow || !movedItem || movedItem.rank === rank){
+        return;
     }
-    function endDrag() {
-        draggedItemId = null;
-        hoveredRank = null;
-    }
+    void onUpdate({
+        ...tier,
+        items: tier.items.map((item) =>
+            item.id === movedItem.id ? { ...item, rank } : item
+        )
+    });
+}
+
+    
 </script>
 <div class="tier-board">
     {#each ranks as rank (rank.label)}
@@ -58,14 +69,13 @@
                 {rank.label}
             </div>
 
-            <div class="tier-items" class:drag-over={hoveredRank === rank.label} role="group" aria-label={`${rank.label} tier`}
-                ondragover={(event) => dragOver(event, rank.label)}
-                ondrop={(event) => dropItem(event, rank.label)}>
+            <div class="tier-items"  role="group" aria-label={`${rank.label} tier`}
+               use:dndzone={{ items: itemsFor(rank.label), delayTouchStart: true }}
+                onconsider={(event) => previewDrop(rank.label, event)}
+                onfinalize={(event) => saveDrop(rank.label, event)}>
 
-                {#each rankedItems.filter(item => item.rank === rank.label) as item (item.id)}
-                    <div class="rank-item" draggable="true" role="group" ondragstart={(event) => startDrag(event, item.id)} ondragend={endDrag}>
-                        {item.name}
-                    </div>
+                {#each itemsFor(rank.label) as item (item.id)}
+                    <div class="rank-item">{item.name}</div>
                 {/each}
             </div>
         </div>
@@ -74,22 +84,14 @@
 <section class="unranked-section">
     <div
         class="unranked-items"
-        class:drag-over={hoveredRank === 'unranked'}
         role="group"
         aria-label="Unranked items"
-        ondragover={(event) => dragOver(event, 'unranked')}
-        ondrop={(event) => dropItem(event, 'unranked')}
+        use:dndzone={{ items: itemsFor('unranked'),delayTouchStart: true }}
+        onconsider={(event) => previewDrop('unranked', event)}
+        onfinalize={(event) => saveDrop('unranked', event)}
     >
-        {#each rankedItems.filter(item => item.rank === 'unranked') as item (item.id)}
-            <div
-                class="rank-item"
-                draggable="true"
-                role="group"
-                ondragstart={(event) => startDrag(event, item.id)}
-                ondragend={endDrag}
-            >
-                {item.name}
-            </div>
+        {#each itemsFor('unranked') as item (item.id)}
+            <div class="rank-item">{item.name}</div>
         {/each}
     </div>
 </section>
