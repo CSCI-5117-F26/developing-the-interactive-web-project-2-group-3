@@ -71,7 +71,7 @@
 </script>
 
 
-<main>
+<main style="background-color: #f3f4f6; padding: 1rem;">
     <a href="/tierlists">← Back to dashboard</a>
 
     <Dialog.Root>
@@ -103,8 +103,8 @@
     </Dialog.Root>
 
     {#if tier}
-        <h1>{tier.title}</h1>
-        <p>Category: {tier.category}</p>
+        <h1 style="font-weight: 700;">{tier.title}</h1>
+        <p><strong>Category:</strong> {tier.category}</p>
 
         <div id="tierboard">
             <Board {tier} onUpdate={workspace.updateTier}/>
@@ -113,3 +113,5 @@
         <h1>Tier list not found</h1>
     {/if}
 </main>
+
+
