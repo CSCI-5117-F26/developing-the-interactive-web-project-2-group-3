@@ -82,11 +82,6 @@
 
 </script>
 
-<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-	<p>Welcome to TierEverything</p>
-</div>
-
-
 {#if bool == 0}
 
 <!--
@@ -94,42 +89,42 @@ Create Account
 -->
 <div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
 <Card.Root {...restProps} class="mx-auto w-full max-w-sm">
-  <Card.Header>
-    <Card.Title>Create an account</Card.Title>
-    <Card.Description>Enter your information below to create your account</Card.Description>
-  </Card.Header>
-  <Card.Content>
-    <form>
-      <Fields.Group>
-        <Fields.Field>
-          <Fields.Label for="username">UserName</Fields.Label>
-          <Input bind:value={username} type="text" placeholder="" required />
-        </Fields.Field>
+<Card.Header>
+	<Card.Title>Create an account</Card.Title>
+	<Card.Description>Enter your information below to create your account</Card.Description>
+</Card.Header>
+<Card.Content>
+	<form>
+	<Fields.Group>
 		<Fields.Field>
-          <Fields.Label for="email">Email</Fields.Label>
-          <Input bind:value={email} type="text" placeholder="" required />
-        </Fields.Field>
-        <Fields.Field>
-          <Fields.Label for="password">Password</Fields.Label>
-          <Input bind:value={password1} type="password" required />
-          <Fields.Description>Must be at least 8 characters long.</Fields.Description>
-        </Fields.Field>
-        <Fields.Field>
-          <Fields.Label for="confirm-password">Confirm Password</Fields.Label>
-          <Input bind:value={password2} type="password" required />
-          <Fields.Description>Please confirm your password.</Fields.Description>
-        </Fields.Field>
-        <Fields.Group>
-          <Fields.Field>
-            <Button type="submit" onclick={handleSignUp}>Create Account</Button>
-            <Fields.Description class="px-6 text-center">
-			  <Button>Already have an account? </Button>
-            </Fields.Description>
-          </Fields.Field>
-        </Fields.Group>
-      </Fields.Group>
-    </form>
-  </Card.Content>
+		<Fields.Label for="username">UserName</Fields.Label>
+		<Input bind:value={username} type="text" placeholder="" required />
+		</Fields.Field>
+		<Fields.Field>
+		<Fields.Label for="email">Email</Fields.Label>
+		<Input bind:value={email} type="text" placeholder="" required />
+		</Fields.Field>
+		<Fields.Field>
+		<Fields.Label for="password">Password</Fields.Label>
+		<Input bind:value={password1} type="password" required />
+		<Fields.Description>Must be at least 8 characters long.</Fields.Description>
+		</Fields.Field>
+		<Fields.Field>
+		<Fields.Label for="confirm-password">Confirm Password</Fields.Label>
+		<Input bind:value={password2} type="password" required />
+		<Fields.Description>Please confirm your password.</Fields.Description>
+		</Fields.Field>
+		<Fields.Group>
+		<Fields.Field>
+			<Button type="submit" onclick={handleSignUp}><strong>Create Account</strong></Button>
+			<Fields.Description class="px-6 text-center">
+			<Button onclick={change}><strong>Already have an account?</strong></Button>
+			</Fields.Description>
+		</Fields.Field>
+		</Fields.Group>
+	</Fields.Group>
+	</form>
+</Card.Content>
 </Card.Root>
 </div>
 
@@ -141,14 +136,14 @@ Login
 <div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
 	<Card.Root class="mx-auto w-full max-w-sm">
 		<Card.Header>
-			<Card.Title class="text-2xl">Login</Card.Title>
+			<Card.Title class="text-2xl">Please Login to Start Ranking!</Card.Title>
 		</Card.Header>
 		<Card.Content>
 			<form>
 				<FieldGroup>
 					<Field>
 						<FieldLabel for="email">Email</FieldLabel>
-						<Input bind:value={email} type="email" placeholder="m@example.com" required />
+						<Input bind:value={email} type="email" placeholder="example@example.com" required />
 					</Field>
 					<Field>
 						<div class="flex items-center">
@@ -157,9 +152,9 @@ Login
 						<Input bind:value={password1} type="password" required />
 					</Field>
 					<Field>
-						<Button type="submit" onclick={handleSignIn} class="w-full">Login</Button>
-						<Button type="button" onclick={handelLoginWithGoogle} class="w-full">Login with Google</Button>
-						<Button onclick={change}> Don't have an account?</Button>
+						<Button type="submit" onclick={handleSignIn} class="w-full"><strong>Login</strong></Button>
+						<Button type="button" onclick={handelLoginWithGoogle} class="w-full"><strong>Login with Google</strong></Button>
+						<Button onclick={change} class="splash_button"><strong>Don't have an account?</strong></Button>
 					</Field>					
 				</FieldGroup>
 			</form>
@@ -167,3 +162,12 @@ Login
 	</Card.Root>
 </div>
 {/if}
+
+
+<style>
+
+	strong {
+		color: whitesmoke;
+	}
+
+</style>

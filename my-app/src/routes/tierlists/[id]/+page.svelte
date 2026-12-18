@@ -79,7 +79,7 @@
             <Dialog.Trigger type="button" class={buttonVariants({ variant: "secondary" })}>
                 Preview for Download?
             </Dialog.Trigger>
-            <Dialog.Content class="sm:max-w-3xl">
+            <Dialog.Content class="overflow-y-auto max-h-[80vh] max-w-[85vw]">
                 {#if tier}
                     <Dialog.Header>
                         <Dialog.Title>{tier.title} Tier List</Dialog.Title>

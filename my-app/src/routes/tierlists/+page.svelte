@@ -91,7 +91,6 @@
 		</div>
 	{:else}
 		<div class="empty-state">
-			<div class="empty-illustration">✳</div>
 			<h2>{query ? 'No tiers found' : showArchived ? 'Nothing in the archive' : 'A blank slate'}</h2>
 			<p>
 				{query

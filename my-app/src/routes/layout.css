@@ -123,6 +123,12 @@
 	body {
 		@apply bg-background text-foreground;
 	}
+	
+	main {
+		background-color: whitesmoke;
+		min-width: auto;
+		min-height: auto;
+	}
 	html {
 		@apply font-sans;
 	}

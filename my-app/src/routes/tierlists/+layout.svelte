@@ -185,10 +185,25 @@
 </svelte:head>
 <div class="app-shell">
 	<aside class="sidebar">
-		<button class="create-button" onclick={openTierModal}>
-			<span class="plus">+</span>
-			<span>New tier</span>
-		</button>
+
+		<div class="sidebar-top-part">
+			<button
+				class="create-button sign-out"
+				onclick={() => {
+				authClient.signOut({
+					fetchOptions: {
+					onSuccess: () => goto("/"),
+					},
+				});
+				}}>
+				<span>Sign Out</span>
+			</button>
+
+			<button class="create-button" onclick={openTierModal}>
+				<span class="plus">+</span>
+				<span>New tier</span>
+			</button>
+		</div>
 
 		<nav class="primary-nav" aria-label="Main navigation">
 			<button
@@ -277,19 +292,6 @@
 					</svg>
 				</div>
 				<span>Tier<span class="brand-light">Everything</span></span>
-			</div>
-			<div>
-				<button
-				class="new-tier-top"
-				onclick={() => {
-				authClient.signOut({
-					fetchOptions: {
-					onSuccess: () => goto("/"),
-					},
-				});
-				}}>
-				<span>Sign Out</span>
-			</button>
 			</div>
 		</header>
 		{@render children()}
@@ -628,6 +630,24 @@
 		border-top: 1px solid #eeede7;
 	}
 
+	.sidebar-top-part {
+		display: grid;
+		gap: .7em;
+	}
+
+	.sidebar-top-part .sign-out {
+		height: 2.7em;
+		justify-content: center;
+		border: 1px solid;
+		background: transparent;
+		color: #292424;
+	}
+
+	.sidebar-top-part .sign-out:hover {
+		background: rgb(214, 212, 212);
+		color: #413d3d;
+	}
+
 	.avatar {
 		display: grid;
 		flex: 0 0 auto;
@@ -920,7 +940,7 @@
 
 	@media (max-width: 760px) {
 		.sidebar {
-			position: static;
+			position: relative;
 				width: auto;
 				height: auto;
 				padding: 12px 16px 9px;
@@ -928,14 +948,23 @@
 				border-bottom: 1px solid #eae8e0;
 		}
 
-		.create-button {
+		.sidebar-top-part {
 			position: absolute;
-				top: 17px;
-				right: 15px;
-				width: auto;
-				height: 34px;
-				padding: 0 10px;
-				font-size: 11px;
+			top: .3em;
+			right: 1em;
+			display: flex;
+			flex-direction: column;
+			gap: 0.3em;
+			width: 8.5em;
+			font-size: 0.8em;
+		}
+
+		.sidebar-top-part .create-button {
+			width: 100%;
+			height: 2em;
+			padding: 0;
+			justify-content: center;
+			font-size: 1em;
 		}
 
 		.create-button .plus {
@@ -946,7 +975,7 @@
 			display: flex;
 				gap: 4px;
 				margin-top: 0;
-				padding-right: 100px;
+				padding-right: 8.5em;
 		}
 
 		.primary-nav button {
@@ -969,7 +998,7 @@
 		}
 
 		.section-heading {
-			padding: 0 2px;
+			padding: 0 116px 0 2px;
 		}
 
 		.category-nav {
