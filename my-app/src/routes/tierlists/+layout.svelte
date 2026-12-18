@@ -3,7 +3,7 @@
 	import { goto } from "$app/navigation";
 	import { authClient } from "#lib/auth.client.ts";
 	import type { LayoutProps } from './$types';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/192_192.png';
 	import { enhance } from '$app/forms';
 
 
@@ -181,7 +181,7 @@
 </script>
 
 <svelte:head>
-    <link rel="icon" href={favicon} />
+    <link rel="icon" type="image/png" href={favicon} />
 </svelte:head>
 <div class="app-shell">
 	<aside class="sidebar">

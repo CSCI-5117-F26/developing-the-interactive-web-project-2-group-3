@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { Button } from "#lib/components/ui/button/index.js";
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/192_192.png';
 	import type { LayoutProps } from './$types';
 	import { setContext } from 'svelte';
 	import { authClient } from '#lib/auth.client.ts';
@@ -12,7 +12,7 @@
 
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head><link rel="icon" type="image/png" href={favicon} /></svelte:head>
 
 <main>
 	{@render children()}
