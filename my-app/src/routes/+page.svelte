@@ -154,7 +154,7 @@ Login
 					<Field>
 						<Button type="submit" onclick={handleSignIn} class="w-full"><strong>Login</strong></Button>
 						<Button type="button" onclick={handelLoginWithGoogle} class="w-full"><strong>Login with Google</strong></Button>
-						<Button onclick={change} class="splash_button"><strong>Don't have an account?</strong></Button>
+						<Button onclick={change}><strong>Don't have an account?</strong></Button>
 					</Field>					
 				</FieldGroup>
 			</form>
