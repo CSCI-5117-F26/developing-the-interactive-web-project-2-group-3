@@ -1,6 +1,8 @@
 <script lang="ts">
-    import { type TierItem, newItem, rowItems, reorderRow } from '#lib/tierItems.ts';
+import { type TierItem, newItem, rowItems, reorderRow } from '#lib/tierItems.ts';
 import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
+import { onMount } from 'svelte';
+import interact from 'interactjs';
     type Tier = {
         id: string;
         title: string;
@@ -27,10 +29,87 @@ import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
 
     let itemDraft = $state('');
 
+  
+    const activeTouchDrags = $state<Record<string, {
+        itemId: string;
+        name: string;
+        x: number;
+        y: number;
+    }>>({});
+    
+
     let previewByRank = $state<Partial<Record<Rank,TierItem[]>>>({});
-    function itemsFor(rank: Rank) {
+function itemsFor(rank: Rank) {
     return previewByRank[rank] ?? rowItems(tier.items, rank);
 }
+
+function dropTouchItem(itemId: string, x: number, y: number) {
+    const rank = document
+        .elementFromPoint(x, y)
+        ?.closest<HTMLElement>('[data-rank]')
+        ?.dataset.rank as Rank | undefined;
+
+    const item = tier.items.find((item) => item.id === itemId);
+    if (!rank ||!item ||item.rank=== rank) 
+    return;
+
+    void onUpdate({
+        ...tier,
+        items:reorderRow(tier.items, rank,[...rowItems(tier.items,rank),item])
+    });
+}
+let useInteractForTouch = $state(false);
+onMount(() => {
+    useInteractForTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (!useInteractForTouch) 
+        return;
+    interact.maxInteractions(2);
+
+    const cards = interact('.rank-item.touch-drag-handle').draggable({
+        max: 2,
+        maxPerElement:1,
+        ignoreFrom: 'button',
+        listeners: {
+            start(event) {
+                const itemId = (event.target as HTMLElement).dataset.itemId;
+                const item = tier.items.find((item) =>item.id ===itemId);
+
+                if (!item) 
+                    return;
+                activeTouchDrags[item.id] = {
+                    itemId: item.id,
+                    name: item.name,
+                    x: event.clientX,
+                    y: event.clientY
+                };
+            },
+             
+    
+                move(event) {
+                                const itemId = (event.target as HTMLElement).dataset.itemId;
+                                const drag = itemId ?activeTouchDrags[itemId] :undefined;
+                                if (!drag) 
+                                    return;
+
+                                drag.x =event.clientX;
+                                drag.y=event.clientY;
+                        },
+            end(event) {
+                            const itemId = (event.target as HTMLElement).dataset.itemId;
+                            if (!itemId || !activeTouchDrags[itemId]) 
+                                return;
+
+                            delete activeTouchDrags[itemId];
+                            dropTouchItem(itemId, event.clientX, event.clientY);
+                        
+        }
+        }
+    });
+
+    return () => cards.unset();
+
+
+});
 
 function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
 
@@ -39,15 +118,19 @@ function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
 function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
     const { items, info } = event.detail;
     previewByRank = {};
-    // Only the destination row supplies the final position.
-    if (info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) return;
+   
+    if (info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) 
+        return;
 
     const index = items.findIndex((item) => item.id === info.id);
+
     const movedItem = tier.items.find((item) => item.id === info.id);
-    if (index < 0 || !movedItem) return;
+    if (index < 0 || !movedItem) 
+        return;
 
     const currentRow = rowItems(tier.items, rank);
-    if (currentRow[index]?.id === info.id) return;
+    if (currentRow[index]?.id === info.id) 
+        return;
 
     void onUpdate({ ...tier, items: reorderRow(tier.items, rank, items) });
 }
@@ -56,7 +139,8 @@ async function addItem(event: SubmitEvent) {
     event.preventDefault();
 
     const name = itemDraft.trim();
-    if (!name) return;
+    if (!name) 
+        return;
 
     await onUpdate({
         ...tier,
@@ -83,19 +167,26 @@ async function deleteItem(itemId: string) {
         <div class="tier-row">
             <div class="tier-label" style:background={rank.color}>
                 {rank.label}
+
             </div>
 
-            <div class="tier-items"  role="group" aria-label={`${rank.label} tier`}
-               use:dndzone={{ items: itemsFor(rank.label), delayTouchStart: true }}
-                onconsider={(event) => previewDrop(rank.label, event)}
-                onfinalize={(event) => saveDrop(rank.label, event)}>
+            <div class="tier-items" data-rank={rank.label}   role="group" aria-label={`${rank.label} tier`}
+               use:dndzone={{ items: itemsFor(rank.label), delayTouchStart: true, dragDisabled: useInteractForTouch }}
+                onconsider={(event) =>previewDrop(rank.label, event)}
+                onfinalize={(event)=> saveDrop(rank.label,event)}>
 
                 {#each itemsFor(rank.label) as item (item.id)}
-                    <div class="rank-item">
+                    <div class="rank-item touch-drag-handle"
+                    data-item-id={item.id}
+                    class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}>
+                        
+
+
                         <span>{item.name}</span>
                         <button
                             type="button"
                             aria-label={`Delete ${item.name}`}
+
                             onclick={() => deleteItem(item.id)}
                         >×</button>
                     </div>
@@ -107,14 +198,20 @@ async function deleteItem(itemId: string) {
 <section class="unranked-section">
     <div
         class="unranked-items"
+        data-rank="unranked"
         role="group"
         aria-label="Unranked items"
-        use:dndzone={{ items: itemsFor('unranked'),delayTouchStart: true }}
-        onconsider={(event) => previewDrop('unranked', event)}
-        onfinalize={(event) => saveDrop('unranked', event)}
+        use:dndzone={{ items: itemsFor('unranked'),delayTouchStart: true, dragDisabled: useInteractForTouch }}
+        onconsider={(event) =>previewDrop('unranked',event)}
+        onfinalize={(event)=>saveDrop('unranked',event)}
     >
         {#each itemsFor('unranked') as item (item.id)}
-            <div class="rank-item">
+            <div class="rank-item touch-drag-handle"
+                        data-item-id={item.id}
+                        class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}
+                        aria-label={`Drag ${item.name}`}
+                       
+                >
                 <span>{item.name}</span>
                 <button
                     type="button"
@@ -126,6 +223,24 @@ async function deleteItem(itemId: string) {
     </div>
 </section>
 
+
+{#each Object.values(activeTouchDrags) as drag (drag.itemId)}
+    <div
+        class="rank-item"
+        aria-hidden="true"
+        style="position: fixed; z-index: 1000; pointer-events: none;"
+        style:left={`${drag.x + 12}px`}
+        style:top={`${drag.y + 12}px`}
+    >
+        {drag.name}
+    </div>
+{/each}
+
+
+
+
+
+
 <form class="add-item-form" onsubmit={addItem}>
     <input
         bind:value={itemDraft}
@@ -136,6 +251,9 @@ async function deleteItem(itemId: string) {
 </form>
 
 <style>
+    .touch-drag-handle {
+        touch-action: none;
+    }
     .tier-board {
         display: flex;
         flex-direction: column;
@@ -262,4 +380,7 @@ async function deleteItem(itemId: string) {
         outline: 2px dashed #7599bc;
         outline-offset: -2px;
     }
+    .touch-dragging {
+    opacity: 0;
+}
 </style>
