@@ -32,6 +32,16 @@
     }
   },
 
+  "file_handlers": [
+    {
+      "action": "/add-file",
+      "accept": {
+          "name": "image",
+          "accept": ["image/png"]
+      }
+    }
+  ],
+
   "start_url": ".",
   "display": "standalone",
   "theme_color": "black",
