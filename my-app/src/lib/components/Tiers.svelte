@@ -1,10 +1,6 @@
 <script lang="ts">
+    import { type TierItem, newItem, rowItems, reorderRow } from '#lib/tierItems.ts';
 import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
-    type TierItem = {
-        id: string;
-        name: string;
-        rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
-    };
     type Tier = {
         id: string;
         title: string;
@@ -29,9 +25,11 @@ import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
     ] as const;
     type Rank=TierItem['rank']
 
+    let itemDraft = $state('');
+
     let previewByRank = $state<Partial<Record<Rank,TierItem[]>>>({});
     function itemsFor(rank: Rank) {
-    return previewByRank[rank] ?? tier.items.filter((item) => item.rank === rank);
+    return previewByRank[rank] ?? rowItems(tier.items, rank);
 }
 
 function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
@@ -39,24 +37,42 @@ function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
     previewByRank[rank] = event.detail.items;
 }
 function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
-    const { items, info } =event.detail;
-    const itemIsInRow= items.some((item) =>item.id === info.id);
-
-    if (info.trigger ===TRIGGERS.DROPPED_INTO_ANOTHER && !itemIsInRow){
-        return;
-    }
-    
+    const { items, info } = event.detail;
     previewByRank = {};
+    // Only the destination row supplies the final position.
+    if (info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) return;
 
+    const index = items.findIndex((item) => item.id === info.id);
     const movedItem = tier.items.find((item) => item.id === info.id);
-    if (!itemIsInRow || !movedItem || movedItem.rank === rank){
-        return;
-    }
-    void onUpdate({
+    if (index < 0 || !movedItem) return;
+
+    const currentRow = rowItems(tier.items, rank);
+    if (currentRow[index]?.id === info.id) return;
+
+    void onUpdate({ ...tier, items: reorderRow(tier.items, rank, items) });
+}
+
+async function addItem(event: SubmitEvent) {
+    event.preventDefault();
+
+    const name = itemDraft.trim();
+    if (!name) return;
+
+    await onUpdate({
         ...tier,
-        items: tier.items.map((item) =>
-            item.id === movedItem.id ? { ...item, rank } : item
-        )
+        items: [
+            ...tier.items,
+            newItem(tier.items, name)
+        ]
+    });
+
+    itemDraft = '';
+}
+
+async function deleteItem(itemId: string) {
+    await onUpdate({
+        ...tier,
+        items: tier.items.filter((item) => item.id !== itemId)
     });
 }
 
@@ -75,7 +91,14 @@ function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
                 onfinalize={(event) => saveDrop(rank.label, event)}>
 
                 {#each itemsFor(rank.label) as item (item.id)}
-                    <div class="rank-item">{item.name}</div>
+                    <div class="rank-item">
+                        <span>{item.name}</span>
+                        <button
+                            type="button"
+                            aria-label={`Delete ${item.name}`}
+                            onclick={() => deleteItem(item.id)}
+                        >×</button>
+                    </div>
                 {/each}
             </div>
         </div>
@@ -91,10 +114,26 @@ function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
         onfinalize={(event) => saveDrop('unranked', event)}
     >
         {#each itemsFor('unranked') as item (item.id)}
-            <div class="rank-item">{item.name}</div>
+            <div class="rank-item">
+                <span>{item.name}</span>
+                <button
+                    type="button"
+                    aria-label={`Delete ${item.name}`}
+                    onclick={() => deleteItem(item.id)}
+            >×</button>
+            </div>
         {/each}
     </div>
 </section>
+
+<form class="add-item-form" onsubmit={addItem}>
+    <input
+        bind:value={itemDraft}
+        placeholder="Add an item..."
+        aria-label="Add an item"
+    />
+    <button type="submit">Add item</button>
+</form>
 
 <style>
     .tier-board {
@@ -136,12 +175,73 @@ function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
     }
     .rank-item {
         display: flex;
+        min-height: 48px;
         align-items: center;
         justify-content: center;
+        gap: 10px;
         padding: 12px;
-        background: #edf2f8;
+        border: 1px solid #aeb8c4;
+        background: #dfe3e8;
         color: #183153;
         border-radius: 4px;
+        box-shadow: 0 1px 3px #0003;
+    }
+
+    .rank-item button {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border: 1px solid #9ba6b3;
+        border-radius: 4px;
+        background: #cbd2db;
+        color: #26364a;
+        cursor: pointer;
+    }
+
+    .rank-item button:hover {
+        background: #b8c2ce;
+    }
+
+    .add-item-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 10px;
+        border: 1px solid #aeb8c4;
+        border-radius: 6px;
+        background: #e5e7eb;
+    }
+
+    .add-item-form input {
+        min-width: 0;
+        height: 40px;
+        flex: 1;
+        padding: 0 12px;
+        border: 1px solid #aeb8c4;
+        border-radius: 4px;
+        background: #fff;
+        color: #183153;
+    }
+
+    .add-item-form input:focus {
+        border-color: #52677f;
+        outline: 2px solid #52677f44;
+    }
+
+    .add-item-form button {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid #52677f;
+        border-radius: 4px;
+        background: #cbd5e1;
+        color: #183153;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .add-item-form button:hover {
+        background: #b8c6d6;
     }
     .rank-item {
         cursor: grab;

@@ -1,4 +1,5 @@
 <script>
+    import { newItem } from '#lib/tierItems.ts';
     let { tier, onEdit, onArchive, onUpdate } = $props();
     let itemDraft = $state('');
     function addItem(event) {
@@ -7,7 +8,7 @@
         if (!text) return;
         onUpdate({
             ...tier,
-            items: [...tier.items, { id: crypto.randomUUID(), name: text, rank: 'unranked'}]
+            items: [...tier.items, newItem(tier.items, text)]
         });
 
         itemDraft = '';

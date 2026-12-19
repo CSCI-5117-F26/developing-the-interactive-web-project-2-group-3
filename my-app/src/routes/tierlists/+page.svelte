@@ -1,11 +1,7 @@
 <script lang="ts">
+    import type { TierItem } from '#lib/tierItems.ts';
     import { getContext } from 'svelte';
     import TierList from '#lib/components/Tierlist.svelte';
-	type TierItem = {
-		id: string;
-		name: string;
-		rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
-	};
     type Tier = {
         id: string;
         title: string;

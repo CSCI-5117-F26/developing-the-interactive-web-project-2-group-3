@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { TierItem } from '#lib/tierItems.ts';
 	import { setContext,tick } from 'svelte';
 	import { goto } from "$app/navigation";
 	import { authClient } from "#lib/auth.client.ts";
@@ -10,11 +11,6 @@
 	let workspaceForm: HTMLFormElement;
 
 	let { data, children }: LayoutProps = $props();
-	type TierItem = {
-		id: string;
-		name: string;
-		rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
-	};
 	type Tier = {
 		id: string;
 		title: string;

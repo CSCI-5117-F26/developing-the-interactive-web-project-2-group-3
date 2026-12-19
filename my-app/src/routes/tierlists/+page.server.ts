@@ -1,11 +1,7 @@
+import type { TierItem } from '#lib/tierItems.ts';
 import {fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
 import type { Actions } from './$types';
-type TierItem = {
-    id: string;
-    name: string;
-    rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
-};
 type Workspace={
     _id: string;
     categories: string[];
@@ -70,5 +66,6 @@ function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'catego
     if (!value || typeof value !== 'object') return false;
     const item = value as Record<string, unknown>;
     return (typeof item.id === 'string' && typeof item.name === 'string' && typeof item.rank === 'string' &&
+      (item.position === undefined || (typeof item.position === 'number' && Number.isSafeInteger(item.position) && item.position >= 0)) &&
       ['S', 'A', 'B', 'C', 'D', 'F', 'unranked'].includes(item.rank));
 }

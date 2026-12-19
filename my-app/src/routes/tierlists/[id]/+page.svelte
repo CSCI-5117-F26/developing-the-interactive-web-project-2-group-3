@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { TierItem } from '#lib/tierItems.ts';
     import { page } from '$app/state';
     import { getContext } from 'svelte';
     import Board from '#lib/components/Tiers.svelte';
@@ -11,11 +12,6 @@
 	import { Label } from "#lib/components/ui/label/index.js";
     import ShareImage from "#lib/assets/share.png"
 
-    type TierItem = {
-		id: string;
-		name: string;
-		rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
-	};
     type Tier = {
         id: string;
         title: string;

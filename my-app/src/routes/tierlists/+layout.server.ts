@@ -1,11 +1,7 @@
+import type { TierItem } from '#lib/tierItems.ts';
 import { redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
 import type { LayoutServerLoad } from './$types';
-type TierItem = {
-    id: string;
-    name: string;
-    rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
-};
 
 type Workspace = {
     _id: string;
@@ -14,7 +10,7 @@ type Workspace = {
         id: string;
         title: string;
         category: string;
-        items: (string | TierItem)[];
+        items: (string | Omit<TierItem, 'position'> & { position?: number })[];
         archived: boolean;
         color: string;
     }[];
@@ -33,11 +29,13 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 
     const tiers = (workspace?.tiers ?? []).map((tier) => ({
         ...tier,
-        items: tier.items.map((item) =>
-            typeof item === 'string'
-                ? { id: crypto.randomUUID(), name: item, rank: 'unranked' as const }
-                : item
-        )
+        items: tier.items.map((item, index) => {
+            // Capture legacy order before any home page edits.
+            if (typeof item === 'string') {
+                return { id: crypto.randomUUID(), name: item, rank: 'unranked' as const, position: index };
+            }
+            return { ...item, position: item.position ?? index };
+        })
     }));
     const categories = [...new Set([
         ...(workspace?.categories ?? []),
