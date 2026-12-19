@@ -37,7 +37,9 @@
       "action": "/add-file",
       "accept": {
           "name": "image",
-          "accept": ["image/png"]
+          "accept" : {
+          "image/png": [".png"]
+          }
       }
     }
   ],
