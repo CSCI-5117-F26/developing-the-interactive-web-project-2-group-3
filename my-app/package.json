@@ -40,6 +40,7 @@
 		"@voyagerx/html-to-image": "^1.11.6",
 		"better-auth": "^1.7.30",
 		"html-to-image": "^1.11.13",
+		"interactjs": "^1.10.29",
 		"mongodb": "^7.10.0",
 		"svelte-dnd-action": "^0.9.82",
 		"svelte-sonner": "^1.2.3",
