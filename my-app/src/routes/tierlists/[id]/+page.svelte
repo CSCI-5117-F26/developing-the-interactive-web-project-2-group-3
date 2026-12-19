@@ -9,6 +9,7 @@
 	import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
 	import { Input } from "#lib/components/ui/input/index.js";
 	import { Label } from "#lib/components/ui/label/index.js";
+    import ShareImage from "#lib/assets/share.png"
 
     type TierItem = {
 		id: string;
@@ -52,6 +53,32 @@
         }
     }
 
+    const sharePng = async () => {
+
+        var node = document.getElementById('tierboard');
+
+        if (!imagePreview || !tier) {
+            console.log("Error");
+            return;
+        }
+        if (node) {
+            let blob = await htmlToImage.toBlob(node);
+
+            if(blob) {
+                let file = new File([blob], tier?.title + '_Tierlist.png', {
+                    type: "image/png"
+                });
+                 navigator.share({files: [file]})
+            } else {
+                console.log("Something went wrong");
+                return;
+            }
+        } else {
+            console.log("Something went wrong");
+            return;
+        }
+    }
+
    $effect (() => {
         var node = document.getElementById('tierboard');
 
@@ -72,7 +99,15 @@
 
 
 <main style="background-color: #f3f4f6; padding: 1rem;">
-    <a href="/tierlists">← Back to dashboard</a>
+    <div>
+        <a href="/tierlists">← Back to dashboard</a>
+    </div>
+
+    <div>
+        <button type="button" onclick={sharePng}>
+            <img src={ShareImage} alt="Share">
+        </button>
+    </div>    
 
     <Dialog.Root>
         <form>
@@ -113,5 +148,22 @@
         <h1>Tier list not found</h1>
     {/if}
 </main>
+
+<style>
+
+    #tierboard {
+        background-color: whitesmoke;
+    }
+
+    img {
+        width: 20px;
+        height: 20px;
+    }
+
+    img:hover {
+        cursor: pointer;
+    }
+
+</style>
 
 
