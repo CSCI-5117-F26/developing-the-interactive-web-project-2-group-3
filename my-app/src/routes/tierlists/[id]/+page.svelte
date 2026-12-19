@@ -155,12 +155,12 @@
         background-color: whitesmoke;
     }
 
-    img {
+    button>img {
         width: 20px;
         height: 20px;
     }
 
-    img:hover {
+    button>img:hover {
         cursor: pointer;
     }
 
