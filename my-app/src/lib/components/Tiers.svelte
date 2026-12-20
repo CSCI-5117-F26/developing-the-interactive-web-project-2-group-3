@@ -189,7 +189,7 @@ async function deleteItem(itemId: string) {
                         {#if item.image}
                             <img class="item-image" src={item.image} alt={item.name} draggable="false" />
                         {:else}
-                            <span>{item.name}</span>
+                            <span class="text-item">{item.name}</span>
                         {/if}
                         <button
                             type="button"
@@ -223,7 +223,7 @@ async function deleteItem(itemId: string) {
                 {#if item.image}
                     <img class="item-image" src={item.image} alt={item.name} draggable="false" />
                 {:else}
-                    <span>{item.name}</span>
+                    <span class="text-item">{item.name}</span>
                 {/if}
                 <button
                     type="button"
@@ -337,29 +337,41 @@ async function deleteItem(itemId: string) {
         align-items: center;
         justify-content: center;
         flex: 0 0 auto;
-        gap: 8px;
         box-sizing: border-box;
-        padding: 10px;
-        border: 1px solid #cbd3df;
-        background: #fff;
         color: #183153;
-        border-radius: 6px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
         font-weight: 600;
-        transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+        transition: transform 150ms ease;
+    }
+
+    .rank-item:not(.image-only) .text-item {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #cbd3df;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .rank-item:not(.image-only):hover .text-item,
+    .rank-item:not(.image-only):focus-within .text-item {
+        border-color: #aab6c5;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
     }
 
     .rank-item:hover,
     .rank-item:focus-within {
-        border-color: #aab6c5;
-        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
         transform: translateY(-1px);
     }
 
     .rank-item:not(.image-only) button {
         position: absolute;
-        top: 4px;
-        right: 4px;
+        z-index: 2;
+        top: -10px;
+        right: -10px;
         display: grid;
         width: 22px;
         height: 22px;
