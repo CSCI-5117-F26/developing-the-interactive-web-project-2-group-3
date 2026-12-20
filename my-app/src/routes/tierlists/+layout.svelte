@@ -30,6 +30,7 @@
 	let editingTierId = $state<string | null>(null);
 	let tierTitle = $state('');
 	let tierCategory = $state('Personal');
+	let newTierCategory = $state('');
 	let newCategory = $state('');
 
 	const categoryColors = ['coral', 'blue', 'purple', 'green', 'yellow', 'pink'];
@@ -37,6 +38,7 @@
 		editingTierId = null;
 		tierTitle = '';
 		tierCategory = categories[0] ?? 'Personal';
+		newTierCategory = '';
 		showTierModal = true;
 	}
 
@@ -44,6 +46,7 @@
 		editingTierId = tier.id;
 		tierTitle = tier.title;
 		tierCategory = tier.category;
+		newTierCategory = '';
 		showTierModal = true;
 	}
 
@@ -137,6 +140,17 @@
 		showCategoryModal = false;
 		await tick();
 		workspaceForm.requestSubmit();
+	}
+
+	function addTierCategory() {
+		const category = newTierCategory.trim();
+		if (!category) return;
+		if (!categories.some((item) => item.toLowerCase() === category.toLowerCase())) {
+			categories = [...categories, category];
+		}
+		const existingCategory = categories.find((item) => item.toLowerCase() === category.toLowerCase());
+		if (existingCategory) tierCategory = existingCategory;
+		newTierCategory = '';
 	}
 
 	function addCategory() {
@@ -317,6 +331,16 @@
 						<option value={category}>{category}</option>
 					{/each}
 				</select>
+				<div class="add-category-field">
+					<input
+						class="modal-input"
+						bind:value={newTierCategory}
+						placeholder="Add a new category..."
+						maxlength="32"
+						aria-label="New category name"
+					/>
+					<button type="button" class="small-add-button" onclick={addTierCategory}>Add</button>
+				</div>
 				<button class="modal-submit" type="submit">
 					{editingTierId ? 'Save changes' : 'Create my tier'} <span>→</span>
 				</button>
