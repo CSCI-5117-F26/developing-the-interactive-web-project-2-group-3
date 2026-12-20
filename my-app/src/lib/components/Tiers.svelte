@@ -464,8 +464,9 @@ async function deleteItem(itemId: string) {
     }
 
     .drag-over {
-        outline: 2px dashed #7599bc;
-        outline-offset: -2px;
+        background: #edf3f8;
+        outline: 2px dashed #183153;
+        outline-offset: -3px;
     }
     .touch-dragging {
     opacity: 0;
