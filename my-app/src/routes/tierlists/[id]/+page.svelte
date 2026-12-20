@@ -95,7 +95,7 @@
 
 
 
-<main style="background-color: #f3f4f6; padding: 1.5rem; min-height: 100vh;">
+<main style="background-color: #f3f4f6; padding: 1rem; min-height: 100vh;">
     <div class="tierlist-header-card">
         <div class="tierlist-header-row">
             <a href="/tierlists" class="back-link">← Back to dashboard</a>
@@ -150,12 +150,11 @@
 
 <style>
     .tierlist-header-card {
-        background: #fff;
-        border-radius: 1rem;
-        box-shadow: 0 2px 12px 0 rgba(0,0,0,0.07);
-        padding: 2rem 2.5rem 1.5rem 2.5rem;
-        margin-bottom: 2rem;
-        max-width: 700px;
+        background: transparent;
+        border-bottom: 1px solid #dde3ea;
+        padding: 0.25rem 0 0.75rem;
+        margin-bottom: 1rem;
+        max-width: 900px;
         margin-left: auto;
         margin-right: auto;
     }
@@ -163,7 +162,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 1.2rem;
+        margin-bottom: 0.6rem;
     }
     .back-link {
         color: #334155;
@@ -199,12 +198,13 @@
         height: 22px;
     }
     .tierlist-title {
-        font-size: 2.2rem;
-        font-weight: 800;
-        margin: 0 0 0.5rem 0;
+        font-size: 1.75rem;
+        line-height: 1.2;
+        font-weight: 750;
+        margin: 0 0 0.35rem;
         color: #1e293b;
         text-align: left;
-        letter-spacing: -1px;
+        letter-spacing: 0;
     }
     .tierlist-category-row {
         display: flex;
@@ -226,14 +226,12 @@
         padding: 0.1rem 0.7rem;
     }
     #tierboard {
-        background-color: whitesmoke;
-        border-radius: 1rem;
-        padding: 1.5rem;
-        margin-top: 0.5rem;
+        background-color: transparent;
+        padding: 0;
+        margin-top: 0;
         max-width: 900px;
         margin-left: auto;
         margin-right: auto;
-        box-shadow: 0 1px 6px 0 rgba(0,0,0,0.04);
     }
 </style>
 

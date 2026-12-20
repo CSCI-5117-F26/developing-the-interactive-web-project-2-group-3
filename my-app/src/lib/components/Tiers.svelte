@@ -282,52 +282,61 @@ async function deleteItem(itemId: string) {
     .tier-board {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 4px;
+        overflow: hidden;
+        border: 1px solid #d7dde5;
+        border-radius: 8px;
+        background: #d7dde5;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
     .tier-row {
         display: flex;
-        min-height: 100px;
-        gap: 3px;
+        min-height: 92px;
+        gap: 4px;
     }
     .tier-label {
         display: flex;
-        width: 100px;
+        width: 88px;
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
-        font-weight: 600;
+        border-right: 1px solid rgba(15, 23, 42, 0.12);
+        color: #172033;
+        font-size: 28px;
+        font-weight: 800;
+        text-shadow: 0 1px rgba(255, 255, 255, 0.35);
     }
     .tier-items {
         display: flex;
         flex: 1;
         flex-wrap: wrap;
-        background: #252525;
+        background: #f8fafc;
     }
     .unranked-section {
-        margin-top: 24px;
+        margin-top: 16px;
     }
     .unranked-items {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        min-height: 100px;
-        padding: 12px;
-        border: 1px solid #ddd;
-        border-radius: 4px;
+        min-height: 84px;
+        padding: 10px;
+        border: 1px solid #d7dde5;
+        border-radius: 8px;
+        background: #fff;
     }
     .rank-item {
         display: flex;
         min-height: 48px;
         align-items: center;
         justify-content: center;
-        gap: 10px;
-        padding: 12px;
-        border: 1px solid #aeb8c4;
-        background: #dfe3e8;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid #cbd3df;
+        background: #fff;
         color: #183153;
-        border-radius: 4px;
-        box-shadow: 0 1px 3px #0003;
+        border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
     .rank-item button {
@@ -427,8 +436,9 @@ async function deleteItem(itemId: string) {
 
     .tier-items {
         align-items: flex-start;
+        align-content: flex-start;
         gap: 8px;
-        padding: 8px;
+        padding: 10px;
     }
 
     .drag-over {
