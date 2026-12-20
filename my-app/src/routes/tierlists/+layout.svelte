@@ -114,6 +114,12 @@
 		workspaceForm.requestSubmit();
 	}
 
+	async function deleteTier(tierId: string) {
+		tiers = tiers.filter((tier) => tier.id !== tierId);
+		await tick();
+		workspaceForm.requestSubmit();
+	}
+
 	function openCategoryModal() {
 		categoryDrafts = [...categories];
 		newCategory = '';
@@ -185,7 +191,8 @@
     openTierModal,
     openEditTier,
     updateTier,
-    archiveTier
+    archiveTier,
+    deleteTier
 });
 </script>
 

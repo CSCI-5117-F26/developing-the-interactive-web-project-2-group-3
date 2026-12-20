@@ -2,6 +2,7 @@
     import type { TierItem } from '#lib/tierItems.ts';
     import { page } from '$app/state';
     import { getContext } from 'svelte';
+    import { goto } from '$app/navigation';
     import Board from '#lib/components/Tiers.svelte';
     import * as htmlToImage from 'html-to-image';
     import { toPng, toJpeg, toBlob, toPixelData, toSvg } from 'html-to-image';
@@ -24,6 +25,8 @@
     const workspace = getContext<{
         tiers: Tier[];
         updateTier: (tier: Tier) => Promise<void>;
+        openEditTier: (tier: Tier) => void;
+        deleteTier: (tierId: string) => Promise<void>;
     }>('workspace');
 
     const tier = $derived(
@@ -31,6 +34,12 @@
     );
 
     let imagePreview = $state('');
+
+    async function deleteCurrentTier() {
+        if (!tier || !window.confirm(`Delete "${tier.title}"? This cannot be undone.`)) return;
+        await workspace.deleteTier(tier.id);
+        await goto('/tierlists');
+    }
 
     const downloadjpeg = () => {
 
@@ -100,6 +109,14 @@
         <div class="tierlist-header-row">
             <a href="/tierlists" class="back-link">← Back to dashboard</a>
             <div class="tierlist-header-actions">
+                {#if tier}
+                    <button type="button" class="header-action-btn" onclick={() => workspace.openEditTier(tier)}>
+                        Edit
+                    </button>
+                    <button type="button" class="header-action-btn danger-action" onclick={deleteCurrentTier}>
+                        Delete
+                    </button>
+                {/if}
                 <button type="button" class="icon-btn" title="Share" onclick={sharePng}>
                     <img src={ShareImage} alt="Share">
                 </button>
@@ -180,6 +197,30 @@
         gap: 0.5rem;
         align-items: center;
     }
+    .header-action-btn {
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #d7dde5;
+        border-radius: 6px;
+        background: #fff;
+        color: #183153;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .header-action-btn:hover {
+        background: #edf3f8;
+    }
+
+    .danger-action {
+        border-color: #e4bcbc;
+        color: #991b1b;
+    }
+
+    .danger-action:hover {
+        background: #fff1f1;
+    }
+
     .icon-btn {
         background: #f1f5f9;
         border: none;
