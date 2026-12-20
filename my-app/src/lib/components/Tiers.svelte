@@ -338,6 +338,8 @@ async function deleteItem(itemId: string) {
         justify-content: center;
         flex: 0 0 auto;
         box-sizing: border-box;
+        margin-top: 20px;
+        margin-right: 20px;
         color: #183153;
         font-weight: 600;
         transition: transform 150ms ease;
@@ -370,11 +372,11 @@ async function deleteItem(itemId: string) {
     .rank-item:not(.image-only) button {
         position: absolute;
         z-index: 2;
-        top: -10px;
-        right: -10px;
+        top: -20px;
+        right: -20px;
         display: grid;
-        width: 22px;
-        height: 22px;
+        width: 40px;
+        height: 40px;
         place-items: center;
         flex-shrink: 0;
         border: 0;
