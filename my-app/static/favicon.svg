@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TierEverything">
+  <rect width="512" height="512" rx="96" fill="#f3f4f6"/>
+  <g fill="none" stroke="#183153" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 116 410 188 256 260 102 188Z"/>
+    <path d="M102 260 256 332 410 260"/>
+    <path d="M102 332 256 404 410 332"/>
+  </g>
+</svg>

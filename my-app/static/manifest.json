@@ -1,0 +1,43 @@
+{
+  "short_name": "Tier",
+  "name": "TierEverything",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+
+ "share_target": {
+    "action": "/add-file",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "image",
+          "accept": ["image/png"]
+        }
+      ]
+    }
+  },
+
+  "file_handlers": [
+    {
+      "action": "/add-file",
+      "accept": {
+        "image/png": [".png"]
+      }
+    }
+  ],
+
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "black",
+  "background_color": "#1a1a2e"
+}
