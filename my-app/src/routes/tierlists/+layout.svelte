@@ -280,7 +280,10 @@
 
 	<div class="workspace">
 		<header class="topbar">
-			<div class="brand">
+			<a class="brand" href="/tierlists" onclick={() => {
+				showArchived = false;
+				selectedCategory = 'All tiers';
+			}}>
 				<div class="brand-mark" aria-hidden="true">
 					<svg viewBox="0 0 32 32" fill="none">
 						<path d="M5 8.5 16 3l11 5.5-11 5.5L5 8.5Z" />
@@ -288,7 +291,7 @@
 					</svg>
 				</div>
 				<span>Tier<span class="brand-light">Everything</span></span>
-			</div>
+			</a>
 		</header>
 		{@render children()}
 	</div>
@@ -703,6 +706,8 @@
 	}
 
 	.brand {
+		color: inherit;
+		text-decoration: none;
 		display: flex;
 		align-items: center;
 		gap: 9px;

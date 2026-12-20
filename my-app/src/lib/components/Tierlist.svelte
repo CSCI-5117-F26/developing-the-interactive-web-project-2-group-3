@@ -75,7 +75,7 @@
     <div class="items-count">{tier.items.length} ranked {tier.items.length === 1 ? 'item' : 'items'}</div>
 
     <ol class="ranked-items">
-        {#each tier.items as item, index (item.id)}
+        {#each tier.items.slice(0, 5) as item, index (item.id)}
             <li>
                 <span class="rank-number">{String(index + 1).padStart(2, '0')}</span>
                 {#if item.image}
