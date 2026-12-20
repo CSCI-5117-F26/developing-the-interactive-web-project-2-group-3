@@ -203,6 +203,7 @@ async function deleteItem(itemId: string) {
         </div>
     {/each}
 </div>
+{#if itemsFor('unranked').length > 0}
 <section class="unranked-section">
     <div
         class="unranked-items"
@@ -233,6 +234,7 @@ async function deleteItem(itemId: string) {
         {/each}
     </div>
 </section>
+{/if}
 
 
 {#each Object.values(activeTouchDrags) as drag (drag.itemId)}
@@ -331,28 +333,49 @@ async function deleteItem(itemId: string) {
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 10px 12px;
+        padding: 8px 10px;
         border: 1px solid #cbd3df;
         background: #fff;
         color: #183153;
         border-radius: 6px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+        font-weight: 600;
+        transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    .rank-item:hover,
+    .rank-item:focus-within {
+        border-color: #aab6c5;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+        transform: translateY(-1px);
     }
 
     .rank-item button {
         display: grid;
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
         place-items: center;
-        border: 1px solid #9ba6b3;
-        border-radius: 4px;
-        background: #cbd2db;
-        color: #26364a;
+        flex-shrink: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #edf1f5;
+        color: #52677f;
+        font-size: 16px;
+        line-height: 1;
         cursor: pointer;
+        opacity: 0;
+        transition: opacity 150ms ease, background 150ms ease, color 150ms ease;
     }
 
-    .rank-item button:hover {
-        background: #b8c2ce;
+    .rank-item:hover button,
+    .rank-item:focus-within button {
+        opacity: 1;
+    }
+
+    .rank-item button:hover,
+    .rank-item button:focus-visible {
+        background: #991b1b;
+        color: #fff;
     }
 
     .rank-item.image-only {
@@ -365,11 +388,11 @@ async function deleteItem(itemId: string) {
 
     .image-only button {
         position: absolute;
-        top: 2px;
-        right: 2px;
+        top: 4px;
+        right: 4px;
         border: 0;
         border-radius: 50%;
-        background: #000b;
+        background: rgba(15, 23, 42, 0.78);
         color: white;
     }
 
@@ -377,10 +400,9 @@ async function deleteItem(itemId: string) {
         background: #991b1b;
     }
 
-    @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
-        .image-only:not(:hover):not(:focus-within) button {
-            opacity: 0;
-            pointer-events: none;
+    @media (hover: none), (pointer: coarse) {
+        .rank-item button {
+            opacity: 1;
         }
     }
 
