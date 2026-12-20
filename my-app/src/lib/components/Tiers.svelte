@@ -328,12 +328,15 @@ async function deleteItem(itemId: string) {
         background: #fff;
     }
     .rank-item {
+        position: relative;
         display: flex;
+        width: fit-content;
         min-height: 48px;
+        max-width: 100%;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 8px 10px;
+        padding: 8px 34px 8px 10px;
         border: 1px solid #cbd3df;
         background: #fff;
         color: #183153;
@@ -351,6 +354,9 @@ async function deleteItem(itemId: string) {
     }
 
     .rank-item button {
+        position: absolute;
+        top: 4px;
+        right: 4px;
         display: grid;
         width: 22px;
         height: 22px;
@@ -380,6 +386,7 @@ async function deleteItem(itemId: string) {
 
     .rank-item.image-only {
         position: relative;
+        width: fit-content;
         padding: 0;
         border: 0;
         background: transparent;
