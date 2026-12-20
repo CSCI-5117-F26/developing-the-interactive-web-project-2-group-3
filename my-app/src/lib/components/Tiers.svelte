@@ -372,11 +372,11 @@ async function deleteItem(itemId: string) {
     .rank-item:not(.image-only) button {
         position: absolute;
         z-index: 2;
-        top: -20px;
-        right: -20px;
+        top: -12px;
+        right: -12px;
         display: grid;
-        width: 40px;
-        height: 40px;
+        width: 24px;
+        height: 24px;
         place-items: center;
         flex-shrink: 0;
         border: 0;
