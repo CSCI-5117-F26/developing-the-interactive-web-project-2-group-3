@@ -1,3 +1,4 @@
+import { maxImageLength } from '#lib/itemImage.ts';
 import type { TierItem } from '#lib/tierItems.ts';
 import {fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/mongo.js';
@@ -65,6 +66,16 @@ function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'catego
   function isValidItem(value: unknown): boolean {
     if (!value || typeof value !== 'object') return false;
     const item = value as Record<string, unknown>;
+    if (item.image !== undefined) {
+        if (typeof item.image !== 'string' || item.image.length > maxImageLength) return false;
+        const match = /^data:image\/(webp|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(item.image);
+        if (!match || match[2].length % 4 !== 0) return false;
+        const bytes = atob(match[2]);
+        if (match[1] === 'webp') {
+            if (!bytes.startsWith('RIFF') || bytes.slice(8, 15) !== 'WEBPVP8' ||
+                ![' ', 'L', 'X'].includes(bytes[15])) return false;
+        } else if (!bytes.startsWith('\xff\xd8\xff') || !bytes.endsWith('\xff\xd9')) return false;
+    }
     return (typeof item.id === 'string' && typeof item.name === 'string' && typeof item.rank === 'string' &&
       (item.position === undefined || (typeof item.position === 'number' && Number.isSafeInteger(item.position) && item.position >= 0)) &&
       ['S', 'A', 'B', 'C', 'D', 'F', 'unranked'].includes(item.rank));

@@ -1,17 +1,23 @@
 <script>
+    import ItemImagePicker from './ItemImagePicker.svelte';
     import { newItem } from '#lib/tierItems.ts';
     let { tier, onEdit, onArchive, onUpdate } = $props();
+    let imageBusy = $state(false);
+    let imageDraft = $state('');
+    let imageName = $state('');
     let itemDraft = $state('');
     function addItem(event) {
         event.preventDefault();
-        const text = itemDraft.trim();
-        if (!text) return;
+        const text = itemDraft.trim() || (imageDraft ? imageName : '');
+        if (imageBusy || !text) return;
         onUpdate({
             ...tier,
-            items: [...tier.items, newItem(tier.items, text)]
+            items: [...tier.items, newItem(tier.items, text, imageDraft || undefined)]
         });
 
         itemDraft = '';
+        imageDraft = '';
+        imageName = '';
     }
 
     function deleteItem(index) {
@@ -72,7 +78,11 @@
         {#each tier.items as item, index (item.id)}
             <li>
                 <span class="rank-number">{String(index + 1).padStart(2, '0')}</span>
-                <span class="item-name">{item.name}</span>
+                {#if item.image}
+                    <img class="thumbnail" src={item.image} alt={item.name} draggable="false" />
+                {:else}
+                    <span class="item-name">{item.name}</span>
+                {/if}
                 <div class="rank-controls">
                     <button
                         aria-label={`Move ${item.name} up`}
@@ -99,10 +109,11 @@
         <span class="item-plus">+</span>
         <input
             bind:value={itemDraft}
-            placeholder="Add an item..."
+            placeholder={imageName || 'Add an item...'}
             aria-label={`Add an item to ${tier.title}`}
         />
-        <button type="submit" aria-label={`Add item to ${tier.title}`}>↵</button>
+        <ItemImagePicker bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
+        <button disabled={imageBusy || (!itemDraft.trim() && !imageDraft)} type="submit" aria-label={`Add item to ${tier.title}`}>↵</button>
     </form>
     <a href={`/tierlists/${tier.id}`} class="view-tier-button">View tier list →</a>
 </article>
@@ -271,6 +282,8 @@
         font: 9px ui-monospace, monospace;
     }
 
+    .thumbnail { margin-right: auto; width: 26px; height: 26px; object-fit: cover; border-radius: 4px; }
+
     .item-name {
         overflow: hidden;
         flex: 1;
@@ -329,7 +342,8 @@
 
     .add-item-form {
         display: flex;
-        height: 30px;
+        flex-wrap: wrap;
+        min-height: 32px;
         align-items: center;
         gap: 7px;
         margin-top: 5px;
@@ -352,7 +366,7 @@
     }
 
     .add-item-form input {
-        width: 100%;
+        flex: 1 1 80px;
         min-width: 0;
         border: 0;
         outline: 0;

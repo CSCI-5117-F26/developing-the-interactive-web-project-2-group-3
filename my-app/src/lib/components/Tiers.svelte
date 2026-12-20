@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ItemImagePicker from './ItemImagePicker.svelte';
 import { type TierItem, newItem, rowItems, reorderRow } from '#lib/tierItems.ts';
 import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
 import { onMount } from 'svelte';
@@ -27,12 +28,16 @@ import interact from 'interactjs';
     ] as const;
     type Rank=TierItem['rank']
 
+    let imageBusy = $state(false);
     let itemDraft = $state('');
+    let imageDraft = $state('');
+    let imageName = $state('');
 
   
     const activeTouchDrags = $state<Record<string, {
         itemId: string;
         name: string;
+        image?: string;
         x: number;
         y: number;
     }>>({});
@@ -79,6 +84,7 @@ onMount(() => {
                 activeTouchDrags[item.id] = {
                     itemId: item.id,
                     name: item.name,
+                    image: item.image,
                     x: event.clientX,
                     y: event.clientY
                 };
@@ -138,19 +144,20 @@ function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
 async function addItem(event: SubmitEvent) {
     event.preventDefault();
 
-    const name = itemDraft.trim();
-    if (!name) 
-        return;
+    const name = itemDraft.trim() || (imageDraft ? imageName : '');
+    if (imageBusy || !name) return;
 
     await onUpdate({
         ...tier,
         items: [
             ...tier.items,
-            newItem(tier.items, name)
+            newItem(tier.items, name, imageDraft || undefined)
         ]
     });
 
     itemDraft = '';
+    imageDraft = '';
+    imageName = '';
 }
 
 async function deleteItem(itemId: string) {
@@ -176,13 +183,14 @@ async function deleteItem(itemId: string) {
                 onfinalize={(event)=> saveDrop(rank.label,event)}>
 
                 {#each itemsFor(rank.label) as item (item.id)}
-                    <div class="rank-item touch-drag-handle"
+                    <div class="rank-item touch-drag-handle" class:image-only={!!item.image}
                     data-item-id={item.id}
                     class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}>
-                        
-
-
-                        <span>{item.name}</span>
+                        {#if item.image}
+                            <img class="item-image" src={item.image} alt={item.name} draggable="false" />
+                        {:else}
+                            <span>{item.name}</span>
+                        {/if}
                         <button
                             type="button"
                             aria-label={`Delete ${item.name}`}
@@ -206,13 +214,16 @@ async function deleteItem(itemId: string) {
         onfinalize={(event)=>saveDrop('unranked',event)}
     >
         {#each itemsFor('unranked') as item (item.id)}
-            <div class="rank-item touch-drag-handle"
+            <div class="rank-item touch-drag-handle" class:image-only={!!item.image}
                         data-item-id={item.id}
                         class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}
                         aria-label={`Drag ${item.name}`}
-                       
                 >
-                <span>{item.name}</span>
+                {#if item.image}
+                    <img class="item-image" src={item.image} alt={item.name} draggable="false" />
+                {:else}
+                    <span>{item.name}</span>
+                {/if}
                 <button
                     type="button"
                     aria-label={`Delete ${item.name}`}
@@ -226,13 +237,17 @@ async function deleteItem(itemId: string) {
 
 {#each Object.values(activeTouchDrags) as drag (drag.itemId)}
     <div
-        class="rank-item"
+        class="rank-item" class:image-only={!!drag.image}
         aria-hidden="true"
         style="position: fixed; z-index: 1000; pointer-events: none;"
         style:left={`${drag.x + 12}px`}
         style:top={`${drag.y + 12}px`}
     >
-        {drag.name}
+        {#if drag.image}
+            <img class="item-image" src={drag.image} alt="" draggable="false" />
+        {:else}
+            {drag.name}
+        {/if}
     </div>
 {/each}
 
@@ -244,16 +259,26 @@ async function deleteItem(itemId: string) {
 <form class="add-item-form" onsubmit={addItem}>
     <input
         bind:value={itemDraft}
-        placeholder="Add an item..."
+        placeholder={imageName || 'Add an item...'}
         aria-label="Add an item"
     />
-    <button type="submit">Add item</button>
+
+    <ItemImagePicker bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
+    <button type="submit" disabled={imageBusy || (!itemDraft.trim() && !imageDraft)}>Add item</button>
 </form>
 
 <style>
     .touch-drag-handle {
         touch-action: none;
     }
+    .item-image {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 6px;
+        pointer-events: none;
+    }
+
     .tier-board {
         display: flex;
         flex-direction: column;
@@ -321,7 +346,37 @@ async function deleteItem(itemId: string) {
         background: #b8c2ce;
     }
 
+    .rank-item.image-only {
+        position: relative;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .image-only button {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        border: 0;
+        border-radius: 50%;
+        background: #000b;
+        color: white;
+    }
+
+    .image-only button:hover {
+        background: #991b1b;
+    }
+
+    @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+        .image-only:not(:hover):not(:focus-within) button {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
     .add-item-form {
+        flex-wrap: wrap;
         display: flex;
         gap: 8px;
         margin-top: 16px;
@@ -334,7 +389,7 @@ async function deleteItem(itemId: string) {
     .add-item-form input {
         min-width: 0;
         height: 40px;
-        flex: 1;
+        flex: 1 1 120px;
         padding: 0 12px;
         border: 1px solid #aeb8c4;
         border-radius: 4px;
