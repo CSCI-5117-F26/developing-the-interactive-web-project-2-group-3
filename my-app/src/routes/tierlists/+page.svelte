@@ -56,21 +56,16 @@
 		if (!file) {
 			const cache = await caches.open('import-files');
 			const blob = await (await cache.match('/shared-image'))?.blob();;
-			if (blob) {
-				file = new File ([blob], 'shared-image.png', {type: blob.type});
-				try {
-					imagePreview = await thumbnail(file);
-					shareOpen = true;
-
-				} catch (error) {
-					console.log("Error: ", error)
-				}
-			} else {
-				console.log("Error: Something went wrong! Please Try again");
+			if (!blob) {
+				return;
 			}
-
-		} else {
-			return;
+			file = new File ([blob], 'shared-image.png', {type: blob.type});
+		}
+		try {
+			imagePreview = await thumbnail(file);
+			shareOpen = true;
+			} catch (error) {
+				console.log("Error: ", error)
 		}
 	}
 
@@ -89,7 +84,7 @@
 				loadSharedImageImport(await files[0].getFile());
 			}
 		})
-	})
+	});
 
 </script>
 
