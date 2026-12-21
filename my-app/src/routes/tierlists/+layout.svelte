@@ -1037,6 +1037,7 @@
 		}
 
 		.category-nav {
+			all: revert;
 			display: flex;
 			gap: 4px;
 			margin-top: 5px;
