@@ -132,7 +132,6 @@
 			<span class="toolbar-divider">·</span>
 			{showArchived ? 'Archived' : 'Recently updated'}
 		</div>
-		<div class="board-hint"><span>↕</span> Use the arrows to adjust rankings</div>
 	</div>
 
 	{#if visibleTiers.length > 0}

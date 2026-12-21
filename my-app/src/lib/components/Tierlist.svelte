@@ -6,6 +6,7 @@
     let imageDraft = $state('');
     let imageName = $state('');
     let itemDraft = $state('');
+
     function addItem(event) {
         event.preventDefault();
         const text = itemDraft.trim() || (imageDraft ? imageName : '');
@@ -65,11 +66,11 @@
     <ol class="ranked-items">
         {#each tier.items.slice(0, 5) as item, index (item.id)}
             <li>
-                <span class="rank-number">{String(index + 1).padStart(2, '0')}</span>
                 {#if item.image}
                     <img class="thumbnail" src={item.image} alt={item.name} draggable="false" />
+                    <span class="item-name"> {item.rank} tier</span>
                 {:else}
-                    <span class="item-name">{item.name}</span>
+                    <span class="item-name">{item.name}: {item.rank} tier</span>
                 {/if}
             </li>
         {/each}
