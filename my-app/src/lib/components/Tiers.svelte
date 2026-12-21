@@ -43,9 +43,19 @@ import interact from 'interactjs';
     }>>({});
     
 
-    let previewByRank = $state<Partial<Record<Rank,TierItem[]>>>({});
+
+let previewByRank = $state<Partial<Record<Rank,TierItem[]>>>({});
 function itemsFor(rank: Rank) {
-    return previewByRank[rank] ?? rowItems(tier.items, rank);
+    const items = previewByRank[rank] ?? rowItems(tier.items, rank);
+    const result: TierItem[] = [];
+
+    for (const item of items) {
+        const added = result.some((other) => other.id === item.id);
+        if (!added) {
+            result.push(item)
+        }
+    }
+    return result
 }
 
 function dropTouchItem(itemId: string, x: number, y: number) {
@@ -203,7 +213,7 @@ async function deleteItem(itemId: string) {
         </div>
     {/each}
 </div>
-{#if itemsFor('unranked').length > 0}
+
 <section class="unranked-section">
     <div
         class="unranked-items"
@@ -234,8 +244,6 @@ async function deleteItem(itemId: string) {
         {/each}
     </div>
 </section>
-{/if}
-
 
 {#each Object.values(activeTouchDrags) as drag (drag.itemId)}
     <div
