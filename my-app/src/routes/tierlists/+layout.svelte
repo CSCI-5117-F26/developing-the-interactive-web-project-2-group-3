@@ -291,8 +291,7 @@
 		</div>
 		<div class="sidebar-footer">
 			<div>
-				<strong>{theuser?.name}</strong>
-				<span>Just for you</span>
+				<strong>Signed In As {theuser?.name}</strong>
 			</div>
 			<span class="private-lock" aria-label="Private">⌑</span>
 		</div>
@@ -576,6 +575,11 @@
 
 	.category-nav {
 		display: grid;
+		grid-template-columns: minmax(0,1fr);
+		align-content: start;
+		flex-direction: column;
+		max-height: 35vh;
+		overflow-y: auto;
 		gap: 2px;
 		margin-top: 10px;
 	}
@@ -1034,10 +1038,10 @@
 
 		.category-nav {
 			display: flex;
-				gap: 4px;
-				margin-top: 5px;
-				overflow-x: auto;
-				padding-bottom: 2px;
+			gap: 4px;
+			margin-top: 5px;
+			overflow-x: auto;
+			padding-bottom: 2px;
 		}
 
 		.category-nav button {
