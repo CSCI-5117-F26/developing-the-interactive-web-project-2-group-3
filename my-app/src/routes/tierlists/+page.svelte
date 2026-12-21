@@ -59,7 +59,7 @@
 			if (!blob) {
 				return;
 			}
-			file = new File ([blob], 'shared-image.png', {type: blob.type});
+			file = new File ([blob], 'shared-image', {type: blob.type});
 		}
 		try {
 			imagePreview = await thumbnail(file);
