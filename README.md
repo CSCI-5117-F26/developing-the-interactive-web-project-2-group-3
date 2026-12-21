@@ -22,15 +22,18 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 **Describe the most challenging features you implemented
 (one sentence per bullet, maximum 4 bullets):**
 
-* ...
-
+* Created an interactive drag and drop system that lets you put items in S-F tiers
+*Added Multitouch  Touch interaction on mobile devices
 Which (if any) device integration(s) does your app support?
 
-* ...
+* Mouse drag and drop on desktop
+
+* Touchscreen support on mobile
 
 Which (if any) progressive web app feature(s) does your app support?
 
-* ...
+* Responsive Layouts in the mobile and desktop versions
+* Multitouch mobile features that let you drag multiple items to different categories
 
 
 
