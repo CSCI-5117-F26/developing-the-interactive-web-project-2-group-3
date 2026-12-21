@@ -26,18 +26,6 @@
             items: tier.items.filter((_, i) => i !== index)
         });
     }
-
-    function moveItem(index, direction) {
-        const items = [...tier.items];
-        const destination = index + direction;
-
-        if (destination < 0 || destination >= items.length) return;
-
-        [items[index], items[destination]] =
-            [items[destination], items[index]];
-
-        onUpdate({ ...tier, items });
-    }
 </script>
 <article class="tier-card">
     <div class="card-topline">
@@ -83,38 +71,9 @@
                 {:else}
                     <span class="item-name">{item.name}</span>
                 {/if}
-                <div class="rank-controls">
-                    <button
-                        aria-label={`Move ${item.name} up`}
-                        disabled={index === 0}
-                        onclick={() => moveItem(index, -1)}
-                    >↑</button>
-                    <button
-                        aria-label={`Move ${item.name} down`}
-                        disabled={index === tier.items.length - 1}
-                        onclick={() => moveItem(index, 1)}
-                    >↓</button>
-                    <button
-                        class="delete-item-button"
-                        aria-label={`Delete ${item.name}`}
-                        title={`Delete ${item.name}`}
-                        onclick={() => deleteItem(index)}
-                    >×</button>
-                </div>
             </li>
         {/each}
     </ol>
-
-    <form class="add-item-form" onsubmit={addItem}>
-        <span class="item-plus">+</span>
-        <input
-            bind:value={itemDraft}
-            placeholder={imageName || 'Add an item...'}
-            aria-label={`Add an item to ${tier.title}`}
-        />
-        <ItemImagePicker bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
-        <button disabled={imageBusy || (!itemDraft.trim() && !imageDraft)} type="submit" aria-label={`Add item to ${tier.title}`}>↵</button>
-    </form>
     <a href={`/tierlists/${tier.id}`} class="view-tier-button">View tier list →</a>
 </article>
 
