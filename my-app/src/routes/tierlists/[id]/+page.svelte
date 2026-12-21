@@ -108,15 +108,14 @@
     <div class="tierlist-header-card">
         <div class="tierlist-header-row">
             <a href="/tierlists" class="back-link">← Back to dashboard</a>
+             {#if tier}
             <div class="tierlist-header-actions">
-                {#if tier}
                     <button type="button" class="header-action-btn" onclick={() => workspace.openEditTier(tier)}>
                         Edit
                     </button>
                     <button type="button" class="header-action-btn danger-action" onclick={deleteCurrentTier}>
                         Delete
                     </button>
-                {/if}
                 <button type="button" class="icon-btn" title="Share" onclick={sharePng}>
                     <img src={ShareImage} alt="Share">
                 </button>
@@ -146,8 +145,9 @@
                     </form>
                 </Dialog.Root>
             </div>
+            {/if}
         </div>
-        {#if tier}
+         {#if tier}
             <h1 class="tierlist-title">{tier.title}</h1>
             <div class="tierlist-category-row">
                 <span class="tierlist-category-label">Category:</span>
@@ -161,7 +161,9 @@
             <Board {tier} onUpdate={workspace.updateTier}/>
         </div>
     {:else}
-        <h1>Tier list not found</h1>
+        <div id="tierboard">
+            <h1>Tier list not found.</h1>
+        </div>
     {/if}
 </main>
 
