@@ -34,6 +34,7 @@ Which (if any) progressive web app feature(s) does your app support?
 
 * Responsive Layouts in the mobile and desktop versions
 * Multitouch mobile features that let you drag multiple items to different categories
+* Web Share Target API - Allows desktops to use the "Open With" feature after right clicking on a jpeg or png to add them to a selected tier list.
 
 
 
