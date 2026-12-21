@@ -70,12 +70,14 @@
                     <img class="thumbnail" src={item.image} alt={item.name} draggable="false" />
                     <span class="item-name"> {item.rank} tier</span>
                 {:else}
-                    {#if item.name.length < 25}
-                        <span class="item-name">{item.name}: {item.rank} tier</span>
-                    {:else}
-                        <span class="item-name">{item.name.slice(0,25)}... : {item.rank} tier</span>
-                    {/if}
-
+                    <span class="item-name">
+                        {item.name.length < 25 ? item.name : item.name.slice(0, 25) + '...'}:
+                        {#if item.rank === 'unranked'}
+                            unranked tier
+                        {:else}
+                            <strong data-rank={item.rank}>{item.rank} tier</strong>
+                        {/if}
+                    </span>
                 {/if}
             </li>
         {/each}
@@ -248,6 +250,13 @@
     }
 
     .thumbnail { margin-right: auto; width: 26px; height: 26px; object-fit: cover; border-radius: 4px; }
+
+    .item-name [data-rank="S"] { color: #c0392b; }
+    .item-name [data-rank="A"] { color: #c65d16; }
+    .item-name [data-rank="B"] { color: #946b00; }
+    .item-name [data-rank="C"] { color: #657a20; }
+    .item-name [data-rank="D"] { color: #27834a; }
+    .item-name [data-rank="F"] { color: #3268b2; }
 
     .item-name {
         overflow: hidden;

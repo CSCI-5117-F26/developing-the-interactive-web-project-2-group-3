@@ -63,21 +63,46 @@ function itemsFor(rank: Rank) {
     return result
 }
 
-function dropTouchItem(itemId: string, x: number, y: number) {
-    const rank = document
-        .elementFromPoint(x, y)
-        ?.closest<HTMLElement>('[data-rank]')
-        ?.dataset.rank as Rank | undefined;
+// Use the actual release point, including when the pointer moves faster than the preview.
+function dropAtPoint(itemId: string, x: number, y: number) {
+    const zone = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-rank]');
+    const rank = zone?.dataset.rank as Rank | undefined;
+    const item = tier.items.find(entry => entry.id === itemId);
+    if (!zone || !rank || !item) return false;
 
-    const item = tier.items.find((item) => item.id === itemId);
-    if (!rank ||!item ||item.rank=== rank) 
-    return;
+    const row = rowItems(tier.items, rank).filter(entry => entry.id !== itemId);
+    const ids = new Set(row.map(entry => entry.id));
+    const cards = Array.from(zone.querySelectorAll<HTMLElement>(':scope > [data-item-id]'))
+        .filter(card => ids.has(card.dataset.itemId!));
+    if (cards.length !== row.length) return false;
 
-    void onUpdate({
-        ...tier,
-        items:reorderRow(tier.items, rank,[...rowItems(tier.items,rank),item])
-    });
+    // Pick the closest visual line, then compare against card midpoints.
+    const boxes = cards.map(card => card.getBoundingClientRect());
+    const distance = (box: DOMRect) => Math.max(box.top - y, y - box.bottom, 0);
+    const line = boxes.reduce<DOMRect | undefined>((best, box) =>
+        !best || distance(box) < distance(best) ? box : best, undefined);
+    let index = 0;
+    if (line) {
+        index = boxes.findIndex(box => box.top >= line.bottom ||
+            (box.bottom > line.top && x < box.left + box.width / 2));
+        if (index < 0) index = row.length;
+    }
+    row.splice(index, 0, item);
+    saveOrder(rank, row);
+    return true;
 }
+
+function saveOrder(rank: Rank, items: TierItem[]) {
+    const current = rowItems(tier.items, rank);
+    if (current.length === items.length && current.every((entry, i) => entry.id === items[i].id)) return;
+    void onUpdate({ ...tier, items: reorderRow(tier.items, rank, items) });
+}
+
+let releasePoint: { x: number; y: number } | undefined;
+function rememberRelease(event: MouseEvent) {
+    releasePoint = { x: event.clientX, y: event.clientY };
+}
+
 let useInteractForTouch = $state(false);
 onMount(() => {
     useInteractForTouch = window.matchMedia('(pointer: coarse)').matches;
@@ -122,7 +147,7 @@ onMount(() => {
                                 return;
 
                             delete activeTouchDrags[itemId];
-                            dropTouchItem(itemId, event.clientX, event.clientY);
+                            dropAtPoint(itemId, event.clientX, event.clientY);
                         
         }
         }
@@ -135,6 +160,7 @@ onMount(() => {
 
 function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
 
+    if (event.detail.info.trigger === TRIGGERS.DRAG_STARTED) releasePoint = undefined;
     draggedImages.add(String(event.detail.info.id));
     previewByRank[rank] = event.detail.items;
 }
@@ -145,17 +171,10 @@ function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
     if (info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) 
         return;
 
-    const index = items.findIndex((item) => item.id === info.id);
-
-    const movedItem = tier.items.find((item) => item.id === info.id);
-    if (index < 0 || !movedItem) 
-        return;
-
-    const currentRow = rowItems(tier.items, rank);
-    if (currentRow[index]?.id === info.id) 
-        return;
-
-    void onUpdate({ ...tier, items: reorderRow(tier.items, rank, items) });
+    const point = releasePoint;
+    releasePoint = undefined;
+    if (point && dropAtPoint(String(info.id), point.x, point.y)) return;
+    if (items.some(item => item.id === info.id)) saveOrder(rank, items);
 }
 
 async function addItem(event: SubmitEvent) {
@@ -181,10 +200,12 @@ async function addItem(event: SubmitEvent) {
     }
 }
 
-async function deleteItem(itemId: string) {
+async function deleteItem(target: TierItem) {
+    if (target.image && !window.confirm('Delete this image from the tier list? This cannot be undone.')) return;
+
     await onUpdate({
         ...tier,
-        items: tier.items.filter((item) => item.id !== itemId)
+        items: tier.items.filter((item) => item.id !== target.id)
     });
 }
 
@@ -199,6 +220,8 @@ async function deleteItem(itemId: string) {
         viewer.showModal();
     }
 </script>
+
+<svelte:window onmouseupcapture={rememberRelease} />
 
 {#snippet thumbnail(item: TierItem)}
     <button type="button" class="zoom" aria-label={`View full image: ${item.name}`}
@@ -231,7 +254,7 @@ async function deleteItem(itemId: string) {
             </div>
 
             <div class="tier-items" data-rank={rank.label}   role="group" aria-label={`${rank.label} tier`}
-               use:dndzone={{ items: itemsFor(rank.label), delayTouchStart: true, dragDisabled: useInteractForTouch }}
+               use:dndzone={{ items: itemsFor(rank.label), delayTouchStart: true, useCursorForDetection: true, dragDisabled: useInteractForTouch }}
                 onconsider={(event) =>previewDrop(rank.label, event)}
                 onfinalize={(event)=> saveDrop(rank.label,event)}>
 
@@ -248,7 +271,7 @@ async function deleteItem(itemId: string) {
                             type="button"
                             aria-label={`Delete ${item.name}`}
 
-                            onclick={() => deleteItem(item.id)}
+                            onclick={() => deleteItem(item)}
                         >×</button>
                     </div>
                 {/each}
@@ -263,7 +286,7 @@ async function deleteItem(itemId: string) {
         data-rank="unranked"
         role="group"
         aria-label="Unranked items"
-        use:dndzone={{ items: itemsFor('unranked'),delayTouchStart: true, dragDisabled: useInteractForTouch }}
+        use:dndzone={{ items: itemsFor('unranked'),delayTouchStart: true, useCursorForDetection: true, dragDisabled: useInteractForTouch }}
         onconsider={(event) =>previewDrop('unranked',event)}
         onfinalize={(event)=>saveDrop('unranked',event)}
     >
@@ -281,7 +304,7 @@ async function deleteItem(itemId: string) {
                 <button class="delete-item"
                     type="button"
                     aria-label={`Delete ${item.name}`}
-                    onclick={() => deleteItem(item.id)}
+                    onclick={() => deleteItem(item)}
             >×</button>
             </div>
         {/each}
@@ -372,12 +395,12 @@ async function deleteItem(itemId: string) {
     .touch-drag-handle {
         touch-action: none;
     }
+    /* Keep the image as the pointer target: svelte-dnd-action skips nested buttons. */
     .item-image {
         width: 64px;
         height: 64px;
         object-fit: cover;
         border-radius: 6px;
-        pointer-events: none;
     }
 
     .tier-board {
