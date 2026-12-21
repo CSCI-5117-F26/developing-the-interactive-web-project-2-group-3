@@ -11,7 +11,7 @@
   ],
 
  "share_target": {
-    "action": "/add-file",
+    "action": "/tierlists/add-file",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
@@ -29,7 +29,7 @@
 
   "file_handlers": [
     {
-      "action": "/add-file",
+      "action": "/tierlists",
       "accept": {
         "image/png": [".png"]
       }

@@ -1,7 +1,12 @@
 <script lang="ts">
     import type { TierItem } from '#lib/tierItems.ts';
-    import { getContext } from 'svelte';
+    import { getContext, onMount } from 'svelte';
     import TierList from '#lib/components/Tierlist.svelte';
+	import { goto } from '$app/navigation';
+	import { thumbnail } from '#lib/itemImage.ts'
+	import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
+	import * as Dialog from "#lib/components/ui/dialog/index.js";
+
     type Tier = {
         id: string;
         title: string;
@@ -23,6 +28,8 @@
     }>('workspace');
 
     let query = $state('');
+	let imagePreview = $state('');
+	let shareOpen = $state(false);
 
     const selectedCategory = $derived(workspace.selectedCategory);
     const showArchived = $derived(workspace.showArchived);
@@ -44,6 +51,46 @@
             return matchesArchive && matchesCategory && matchesSearch;
         })
     );
+
+	async function loadSharedImageImport(file?: File) {
+		if (!file) {
+			const cache = await caches.open('import-files');
+			const blob = await (await cache.match('/shared-image'))?.blob();;
+			if (blob) {
+				file = new File ([blob], 'shared-image.png', {type: blob.type});
+				try {
+					imagePreview = await thumbnail(file);
+					shareOpen = true;
+
+				} catch (error) {
+					console.log("Error: ", error)
+				}
+			} else {
+				console.log("Error: Something went wrong! Please Try again");
+			}
+
+		} else {
+			return;
+		}
+	}
+
+	const addImageToTier = async (tier: Tier) => {
+		const newItem = {id: crypto.randomUUID(), name: 'Shared image', rank: 'unranked' as const, 
+			position: tier.items.filter((i) => i.rank === 'unranked').length, image: imagePreview}
+		await updateTier({...tier, items: [...tier.items, newItem] });
+		await caches.delete('import-files');
+		await goto(`/tierlists/${tier.id}`);
+	}
+
+	onMount (() => {
+		loadSharedImageImport();
+		window.launchQueue?.setConsumer(async ({ files }) => {
+			if (files?.length) {
+				loadSharedImageImport(await files[0].getFile());
+			}
+		})
+	})
+
 </script>
 
 <svelte:head>
@@ -53,6 +100,26 @@
         content="Create, organize, and manage your personal tier lists."
     />
 </svelte:head>
+
+	<Dialog.Root bind:open={shareOpen}>
+		<Dialog.Content class="overflow-y-auto max-h-[70vh] max-w-[75vw]">
+			<Dialog.Header>
+				<Dialog.Title>Add Image to a Tierlist</Dialog.Title>
+			</Dialog.Header>
+			<img src={imagePreview} alt="Shared_Image">
+			{#each workspace.tiers.filter((t) => !t.archived) as tier (tier.id)}
+				<Button type="button" class={buttonVariants({ variant: "secondary" })} onclick={() => addImageToTier(tier)}>
+					{tier.title}
+				</Button>
+			{/each}
+
+			<Dialog.Footer>
+				<Dialog.Close type="button" class={buttonVariants({ variant: "secondary" })} onclick={() => caches.delete('import-files')}>
+					Cancel Upload
+				</Dialog.Close>
+			</Dialog.Footer>
+		</Dialog.Content>
+	</Dialog.Root>
 
 <main class="main-content">
 	<div class="page-intro">
