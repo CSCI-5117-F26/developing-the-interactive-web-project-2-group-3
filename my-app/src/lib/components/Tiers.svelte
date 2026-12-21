@@ -13,9 +13,10 @@ import interact from 'interactjs';
         color: string;
     };
 
-    let { tier, onUpdate }: {
+    let { tier, onUpdate, notExportItem = false}: {
         tier: Tier;
         onUpdate: (tier: Tier) => Promise<void>;
+        notExportItem: boolean;
     } = $props();
 
     const ranks = [
@@ -261,21 +262,18 @@ async function deleteItem(itemId: string) {
     </div>
 {/each}
 
+{#if notExportItem}
+    <form class="add-item-form" onsubmit={addItem}>
+        <input
+            bind:value={itemDraft}
+            placeholder={imageName || 'Add an item...'}
+            aria-label="Add an item"
+        />
 
-
-
-
-
-<form class="add-item-form" onsubmit={addItem}>
-    <input
-        bind:value={itemDraft}
-        placeholder={imageName || 'Add an item...'}
-        aria-label="Add an item"
-    />
-
-    <ItemImagePicker bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
-    <button type="submit" disabled={imageBusy || (!itemDraft.trim() && !imageDraft)}>Add item</button>
-</form>
+        <ItemImagePicker bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
+        <button type="submit" disabled={imageBusy || (!itemDraft.trim() && !imageDraft)}>Add item</button>
+    </form>
+{/if}
 
 <style>
     .touch-drag-handle {

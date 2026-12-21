@@ -43,7 +43,7 @@
 
     const downloadjpeg = () => {
 
-        var node = document.getElementById('tierboard');
+        var node = document.getElementById('exporttierboard');
 
         if (node && tier) {
         htmlToImage.toJpeg(node, { quality: 0.99 })
@@ -60,7 +60,7 @@
 
     const sharePng = async () => {
 
-        var node = document.getElementById('tierboard');
+        var node = document.getElementById('exporttierboard');
 
         if (!imagePreview || !tier) {
             console.log("Error");
@@ -85,7 +85,7 @@
     }
 
    $effect (() => {
-        var node = document.getElementById('tierboard');
+        var node = document.getElementById('exporttierboard');
 
         if (node && tier) {
             htmlToImage.toPng(node)
@@ -157,8 +157,14 @@
     </div>
 
     {#if tier}
+        <div class="containerHidden" inert>
+            <div id="exporttierboard">
+                <Board {tier} onUpdate={workspace.updateTier} notExportItem={false}/>
+            </div>
+        </div>
+
         <div id="tierboard">
-            <Board {tier} onUpdate={workspace.updateTier}/>
+            <Board {tier} onUpdate={workspace.updateTier} notExportItem={true}/>
         </div>
     {:else}
         <div id="tierboard">
@@ -276,6 +282,19 @@
         margin-left: auto;
         margin-right: auto;
     }
+
+    #exporttierboard {
+        background-color: whitesmoke;
+        width: 900px;
+        padding: 16px;
+    }
+
+    .containerHidden {
+        max-width: 0;
+        max-height: 0;
+        overflow: hidden;
+    }
+
 </style>
 
 
