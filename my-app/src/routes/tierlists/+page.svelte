@@ -143,7 +143,7 @@
 			<button class="add-card" onclick={openTierModal}>
 				<span class="add-card-icon">+</span>
 				<strong>Make a new tier</strong>
-				<span>Start ranking something you love</span>
+				<span>Start ranking!</span>
 			</button>
 		</div>
 	{:else}

@@ -70,7 +70,12 @@
                     <img class="thumbnail" src={item.image} alt={item.name} draggable="false" />
                     <span class="item-name"> {item.rank} tier</span>
                 {:else}
-                    <span class="item-name">{item.name}: {item.rank} tier</span>
+                    {#if item.name.length < 25}
+                        <span class="item-name">{item.name}: {item.rank} tier</span>
+                    {:else}
+                        <span class="item-name">{item.name.slice(0,25)}... : {item.rank} tier</span>
+                    {/if}
+
                 {/if}
             </li>
         {/each}
