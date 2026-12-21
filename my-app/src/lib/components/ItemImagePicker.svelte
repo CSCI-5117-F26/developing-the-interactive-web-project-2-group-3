@@ -1,8 +1,8 @@
 <script lang="ts">
     import { thumbnail } from '#lib/itemImage.ts';
 
-    let { image = $bindable(''), filename = $bindable(''), busy = $bindable(false) }:
-        { image: string; filename: string; busy: boolean } = $props();
+    let { original = $bindable(), image = $bindable(''), filename = $bindable(''), busy = $bindable(false) }:
+        { original: File | undefined; image: string; filename: string; busy: boolean } = $props();
     let input: HTMLInputElement;
     let error = $state('');
 
@@ -14,6 +14,7 @@
         error = '';
         try {
             image = await thumbnail(file);
+            original = file;
             filename = file.name.replace(/\.[^.]*$/, '').trim() || 'Image';
         } catch (reason) {
             error = reason instanceof DOMException ? 'Cannot read this image.' :
@@ -40,7 +41,7 @@
     {/if}
 </button>
 {#if image}
-    <button type="button" disabled={busy} aria-label="Remove image" onclick={() => { image = ''; filename = ''; error = ''; }}>×</button>
+    <button type="button" disabled={busy} aria-label="Remove image" onclick={() => { original = undefined; image = ''; filename = ''; error = ''; }}>×</button>
 {/if}
 {#if error}
     <span role="alert">{error}</span>

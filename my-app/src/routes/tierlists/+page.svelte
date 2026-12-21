@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type { TierItem } from '#lib/tierItems.ts';
+    import { newItem, type TierItem } from '#lib/tierItems.ts';
     import { getContext, onMount } from 'svelte';
     import TierList from '#lib/components/Tierlist.svelte';
 	import { goto } from '$app/navigation';
-	import { thumbnail } from '#lib/itemImage.ts'
+	import { thumbnail, uploadPreview } from '#lib/itemImage.ts'
 	import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
 	import * as Dialog from "#lib/components/ui/dialog/index.js";
 
@@ -29,6 +29,9 @@
 
     let query = $state('');
 	let imagePreview = $state('');
+    let original = $state<File>();
+    let uploading = $state(false);
+    let uploadError = $state('');
 	let shareOpen = $state(false);
 
     const selectedCategory = $derived(workspace.selectedCategory);
@@ -63,6 +66,8 @@
 		}
 		try {
 			imagePreview = await thumbnail(file);
+            original = file;
+            uploadError = '';
 			shareOpen = true;
 			} catch (error) {
 				console.log("Error: ", error)
@@ -70,11 +75,22 @@
 	}
 
 	const addImageToTier = async (tier: Tier) => {
-		const newItem = {id: crypto.randomUUID(), name: 'Shared image', rank: 'unranked' as const, 
-			position: tier.items.filter((i) => i.rank === 'unranked').length, image: imagePreview}
-		await updateTier({...tier, items: [...tier.items, newItem] });
-		await caches.delete('import-files');
-		await goto(`/tierlists/${tier.id}`);
+        if (!original || uploading) return;
+        uploading = true;
+        uploadError = '';
+        try {
+            const previewId = await uploadPreview(original);
+            const item = newItem(tier.items, 'Shared image', imagePreview);
+            item.previewId = previewId;
+            await updateTier({ ...tier, items: [...tier.items, item] });
+            original = undefined;
+            await caches.delete('import-files');
+            await goto(`/tierlists/${tier.id}`);
+        } catch {
+            uploadError = 'Could not save image. Please retry.';
+        } finally {
+            uploading = false;
+        }
 	}
 
 	onMount (() => {
@@ -102,8 +118,10 @@
 				<Dialog.Title>Add Image to a Tierlist</Dialog.Title>
 			</Dialog.Header>
 			<img src={imagePreview} alt="Shared_Image">
+            {#if uploadError}<span role="alert">{uploadError}</span>{/if}
+            {#if uploading}<span role="status">Uploading…</span>{/if}
 			{#each workspace.tiers.filter((t) => !t.archived) as tier (tier.id)}
-				<Button type="button" class={buttonVariants({ variant: "secondary" })} onclick={() => addImageToTier(tier)}>
+				<Button type="button" disabled={uploading} class={buttonVariants({ variant: "secondary" })} onclick={() => addImageToTier(tier)}>
 					{tier.title}
 				</Button>
 			{/each}

@@ -4,6 +4,7 @@ export type TierItem = {
     rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | 'unranked';
     position: number;
     image?: string;
+    previewId?: string;
 };
 
 export function newItem(items: TierItem[], name: string, image?: string): TierItem {

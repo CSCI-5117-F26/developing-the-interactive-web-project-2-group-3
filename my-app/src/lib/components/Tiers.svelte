@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { uploadPreview } from '#lib/itemImage.ts';
     import ItemImagePicker from './ItemImagePicker.svelte';
 import { type TierItem, newItem, rowItems, reorderRow } from '#lib/tierItems.ts';
 import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
@@ -29,6 +30,9 @@ import interact from 'interactjs';
     ] as const;
     type Rank=TierItem['rank']
 
+    let original = $state<File>();
+    let uploading = $state(false);
+    let uploadError = $state('');
     let imageBusy = $state(false);
     let itemDraft = $state('');
     let imageDraft = $state('');
@@ -84,7 +88,7 @@ onMount(() => {
     const cards = interact('.rank-item.touch-drag-handle').draggable({
         max: 2,
         maxPerElement:1,
-        ignoreFrom: 'button',
+        ignoreFrom: '.delete-item',
         listeners: {
             start(event) {
                 const itemId = (event.target as HTMLElement).dataset.itemId;
@@ -92,6 +96,7 @@ onMount(() => {
 
                 if (!item) 
                     return;
+                draggedImages.add(item.id);
                 activeTouchDrags[item.id] = {
                     itemId: item.id,
                     name: item.name,
@@ -130,6 +135,7 @@ onMount(() => {
 
 function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
 
+    draggedImages.add(String(event.detail.info.id));
     previewByRank[rank] = event.detail.items;
 }
 function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
@@ -156,19 +162,23 @@ async function addItem(event: SubmitEvent) {
     event.preventDefault();
 
     const name = itemDraft.trim() || (imageDraft ? imageName : '');
-    if (imageBusy || !name) return;
+    if (imageBusy || uploading || !name) return;
 
-    await onUpdate({
-        ...tier,
-        items: [
-            ...tier.items,
-            newItem(tier.items, name, imageDraft || undefined)
-        ]
-    });
-
-    itemDraft = '';
-    imageDraft = '';
-    imageName = '';
+    const item = newItem(tier.items, name, imageDraft || undefined);
+    uploading = true;
+    uploadError = '';
+    try {
+        if (original) item.previewId = await uploadPreview(original);
+        await onUpdate({ ...tier, items: [...tier.items, item] });
+        original = undefined;
+        itemDraft = '';
+        imageDraft = '';
+        imageName = '';
+    } catch {
+        uploadError = 'Could not save image. Please retry.';
+    } finally {
+        uploading = false;
+    }
 }
 
 async function deleteItem(itemId: string) {
@@ -179,7 +189,39 @@ async function deleteItem(itemId: string) {
 }
 
     
+    let viewer: HTMLDialogElement;
+    let selected = $state<TierItem>();
+    const draggedImages = new Set<string>();
+
+    function showImage(event: MouseEvent, item: TierItem) {
+        if (event.detail && draggedImages.has(item.id)) return;
+        selected = item;
+        viewer.showModal();
+    }
 </script>
+
+{#snippet thumbnail(item: TierItem)}
+    <button type="button" class="zoom" aria-label={`View full image: ${item.name}`}
+        onpointerdown={() => draggedImages.delete(item.id)}
+        onclick={(event) => showImage(event, item)}>
+        <img class="item-image" src={item.image} alt={item.name} draggable="false" />
+    </button>
+{/snippet}
+
+<dialog bind:this={viewer} aria-label="Image preview" onclose={() => selected = undefined}>
+    {#if selected?.image}
+        <button type="button" class="dismiss" aria-label="Close preview" onclick={() => viewer.close()}>
+            <img src={selected.previewId ? `/api/item-images?id=${selected.previewId}` : selected.image}
+                alt={selected.name}
+                onerror={(event) => {
+                    if (event.currentTarget instanceof HTMLImageElement && selected?.image && event.currentTarget.src !== selected.image) {
+                        event.currentTarget.src = selected.image;
+                    }
+                }} />
+            <span aria-hidden="true">×</span>
+        </button>
+    {/if}
+</dialog>
 <div class="tier-board">
     {#each ranks as rank (rank.label)}
         <div class="tier-row">
@@ -198,11 +240,11 @@ async function deleteItem(itemId: string) {
                     data-item-id={item.id}
                     class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}>
                         {#if item.image}
-                            <img class="item-image" src={item.image} alt={item.name} draggable="false" />
+                            {@render thumbnail(item)}
                         {:else}
                             <span class="text-item">{item.name}</span>
                         {/if}
-                        <button
+                        <button class="delete-item"
                             type="button"
                             aria-label={`Delete ${item.name}`}
 
@@ -232,11 +274,11 @@ async function deleteItem(itemId: string) {
                         aria-label={`Drag ${item.name}`}
                 >
                 {#if item.image}
-                    <img class="item-image" src={item.image} alt={item.name} draggable="false" />
+                    {@render thumbnail(item)}
                 {:else}
                     <span class="text-item">{item.name}</span>
                 {/if}
-                <button
+                <button class="delete-item"
                     type="button"
                     aria-label={`Delete ${item.name}`}
                     onclick={() => deleteItem(item.id)}
@@ -266,16 +308,67 @@ async function deleteItem(itemId: string) {
     <form class="add-item-form" onsubmit={addItem}>
         <input
             bind:value={itemDraft}
+            disabled={uploading}
             placeholder={imageName || 'Add an item...'}
             aria-label="Add an item"
         />
 
-        <ItemImagePicker bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
-        <button type="submit" disabled={imageBusy || (!itemDraft.trim() && !imageDraft)}>Add item</button>
+        {#if uploading}
+            <span role="status">Uploading…</span>
+        {:else}
+            <ItemImagePicker bind:original bind:image={imageDraft} bind:filename={imageName} bind:busy={imageBusy} />
+        {/if}
+        {#if uploadError}<span role="alert">{uploadError}</span>{/if}
+        <button type="submit" disabled={uploading || imageBusy || (!itemDraft.trim() && !imageDraft)}>Add item</button>
     </form>
 {/if}
 
 <style>
+    .zoom {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+    }
+
+    dialog {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    dialog::backdrop { background: rgb(0 0 0 / 80%); }
+
+    .dismiss {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        cursor: zoom-out;
+        background: transparent;
+        border: 0;
+    }
+
+    .dismiss img {
+        width: min(94vw, 1920px);
+        height: 90dvh;
+        object-fit: contain;
+    }
+
+    .dismiss span {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        font-size: 32px;
+        color: white;
+    }
+
     .touch-drag-handle {
         touch-action: none;
     }
@@ -401,8 +494,8 @@ async function deleteItem(itemId: string) {
         opacity: 1;
     }
 
-    .rank-item button:hover,
-    .rank-item button:focus-visible {
+    .rank-item .delete-item:hover,
+    .rank-item .delete-item:focus-visible {
         background: #991b1b;
         color: #fff;
     }
@@ -417,7 +510,7 @@ async function deleteItem(itemId: string) {
         box-shadow: none;
     }
 
-    .image-only button {
+    .image-only .delete-item {
         position: absolute;
         top: 4px;
         right: 4px;
@@ -427,7 +520,7 @@ async function deleteItem(itemId: string) {
         color: white;
     }
 
-    .image-only button:hover {
+    .image-only .delete-item:hover {
         background: #991b1b;
     }
 

@@ -29,13 +29,24 @@ export const actions: Actions = {
     if  (!isSavedState(workspace)) {
       return fail(400, { message: 'Invalid workspace.' });
     }
-    await db.collection<Workspace>('tierlist_workspaces').updateOne(
+    const previous = await db.collection<Workspace>('tierlist_workspaces').findOneAndUpdate(
       { _id: locals.user.id },
       { $set: { tiers: workspace.tiers, categories: workspace.categories } },
-      { upsert: true }
+      { upsert: true, returnDocument: 'before', projection: { 'tiers.items.previewId': 1 } }
 
     );
 
+    // Remove only previously linked previews that this save detached.
+    if (previous) {
+      const ids = (tiers: Workspace['tiers']) => tiers.flatMap(tier =>
+        tier.items.flatMap(item => item?.previewId ? [item.previewId] : []));
+      const retained = new Set(ids(workspace.tiers));
+      const removed = ids(previous.tiers).filter(id => !retained.has(id));
+      if (removed.length) {
+        await db.collection<{ _id: string; owner: string }>('tier_item_images')
+          .deleteMany({ owner: locals.user.id, _id: { $in: removed } });
+      }
+    }
     redirect(303, '/tierlists');
   }
 };
@@ -66,6 +77,8 @@ function isSavedState(value: unknown): value is Pick<Workspace, 'tiers' |'catego
   function isValidItem(value: unknown): boolean {
     if (!value || typeof value !== 'object') return false;
     const item = value as Record<string, unknown>;
+    if (item.previewId !== undefined && (typeof item.previewId !== 'string' ||
+        !/^[a-f0-9-]{36}$/.test(item.previewId) || !item.image)) return false;
     if (item.image !== undefined) {
         if (typeof item.image !== 'string' || item.image.length > maxImageLength) return false;
         const match = /^data:image\/(webp|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(item.image);
