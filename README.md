@@ -35,6 +35,7 @@ Which (if any) progressive web app feature(s) does your app support?
 * Responsive Layouts in the mobile and desktop versions
 * Multitouch mobile features that let you drag multiple items to different categories
 * Web Share Target API - Allows desktops to use the "Open With" feature after right clicking on a jpeg or png to add them to a selected tier list.
+* Camera - Take a photo and simply add it to the tier list
 
 
 
@@ -86,7 +87,10 @@ along with a very brief caption:**
 Please do not document required libraries (e.g., VUE, Firebase, vuefire).**
 
 * Library or service name: description of use
-* ...
+* Shadcn: Component library for basic items like login block and buttons.
+* html-to-image: Convert html to images.
+* Web Share Target API: Used to open pngs and jpegs on desktop into the web application.
+* Interactjs: Used for multi-touch drag for tierlist management on mobile.
 
 **If there's anything else you would like to disclose about how your project
 relied on external code, expertise, or anything else, please disclose that
