@@ -88,8 +88,8 @@ function hiddenSource(item: TierItem, rank: Rank) {
 
 function previewPointer(drag: (typeof activeDrags)[string]) {
     // Track the center of the visible tile, even when grabbed near an edge.
-    const x = drag.x + (drag.image ? 32 - drag.offsetX : 0);
-    const y = drag.y + (drag.image ? 32 - drag.offsetY : 0);
+    const x = drag.x + (drag.image ? 40 - drag.offsetX : 0);
+    const y = drag.y + (drag.image ? 40 - drag.offsetY : 0);
     const zone = document.elementFromPoint(drag.x, drag.y)?.closest<HTMLElement>('[data-rank]');
     const rank = zone?.dataset.rank as Rank | undefined;
     if (!zone || !rank) {
@@ -466,8 +466,8 @@ async function deleteItem(target: TierItem) {
     }
     /* Keep the image as the pointer target: svelte-dnd-action skips nested buttons. */
     .item-image {
-        width: 64px;
-        height: 64px;
+        width: 80px;
+        height: 80px;
         object-fit: cover;
         border-radius: 6px;
     }
@@ -532,8 +532,6 @@ async function deleteItem(target: TierItem) {
         justify-content: center;
         flex: 0 0 auto;
         box-sizing: border-box;
-        margin-top: 20px;
-        margin-right: 20px;
         color: #183153;
         font-weight: 600;
         transition: transform 150ms ease;
@@ -597,8 +595,8 @@ async function deleteItem(target: TierItem) {
 
     .rank-item.image-only {
         position: relative;
-        width: 64px;
-        height: 64px;
+        width: 80px;
+        height: 80px;
         flex: 0 0 auto;
         padding: 0;
         border: 0;
@@ -608,12 +606,22 @@ async function deleteItem(target: TierItem) {
 
     .image-only .delete-item {
         position: absolute;
-        top: 4px;
-        right: 4px;
+        z-index: 2;
+        top: -8px;
+        right: -8px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
         border: 0;
         border-radius: 50%;
         background: rgba(15, 23, 42, 0.78);
         color: white;
+        font-size: 14px;
+        line-height: 1;
+        opacity: 0;
+        transition: opacity 150ms ease;
     }
 
     .image-only .delete-item:hover {
@@ -621,7 +629,8 @@ async function deleteItem(target: TierItem) {
     }
 
     @media (hover: none), (pointer: coarse) {
-        .rank-item button {
+        .rank-item button,
+        .rank-item.image-only .delete-item {
             opacity: 1;
         }
     }
@@ -677,10 +686,10 @@ async function deleteItem(target: TierItem) {
     }
 
     .tier-items {
-        align-items: flex-start;
-        align-content: flex-start;
-        gap: 8px;
-        padding: 10px;
+        align-items: center;
+        align-content: center;
+        gap: 12px;
+        padding: 14px;
     }
 
     .rank-item.hidden-source {

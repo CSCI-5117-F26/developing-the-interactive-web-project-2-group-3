@@ -8,7 +8,7 @@ export async function thumbnail(file: File): Promise<string> {
     img.src = URL.createObjectURL(file);
     try {
         await img.decode();
-        const scale = Math.min(150 / img.naturalWidth, 150 / img.naturalHeight, 1);
+        const scale = Math.min(200 / img.naturalWidth, 200 / img.naturalHeight, 1);
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
