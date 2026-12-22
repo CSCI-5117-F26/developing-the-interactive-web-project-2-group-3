@@ -73,7 +73,17 @@
                 let file = new File([blob], tier?.title + '_Tierlist.png', {
                     type: "image/png"
                 });
-                 navigator.share({files: [file]})
+                if (!navigator.canShare?.({files: [file]})) {
+                    alert("Sharing isn't supported in this browser, use Preview/Download instead.");
+                    return;
+                }
+                try {
+                    await navigator.share({files: [file]});
+                } catch (error) {
+                    if (!(error instanceof DOMException && error.name==='AbortError')) {
+                        console.error('Share failed',error);
+                    }
+                }
             } else {
                 console.log("Something went wrong");
                 return;
@@ -95,8 +105,6 @@
             .catch(function (error) {
                 console.error('oops, something went wrong!', error);
             });
-        } else {
-            console.log("Failure")
         }
     });
 
