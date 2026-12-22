@@ -50,6 +50,10 @@
 	}
 
 	const handleSignUp = async () => {
+		if (password1!==password2) {
+			alert("Passwords don't match");
+			return;
+		}
 
 		await authClient.signUp.email({
 			email: email,
@@ -94,7 +98,7 @@ Create Account
 	<Card.Description>Enter your information below to create your account</Card.Description>
 </Card.Header>
 <Card.Content>
-	<form>
+	<form onsubmit={(event)=>{event.preventDefault();handleSignUp();}}>
 	<Fields.Group>
 		<Fields.Field>
 		<Fields.Label for="username">UserName</Fields.Label>
@@ -102,7 +106,7 @@ Create Account
 		</Fields.Field>
 		<Fields.Field>
 		<Fields.Label for="email">Email</Fields.Label>
-		<Input bind:value={email} type="text" placeholder="" required />
+		<Input bind:value={email} type="email" placeholder="" required />
 		</Fields.Field>
 		<Fields.Field>
 		<Fields.Label for="password">Password</Fields.Label>
@@ -116,7 +120,7 @@ Create Account
 		</Fields.Field>
 		<Fields.Group>
 		<Fields.Field>
-			<Button type="submit" onclick={handleSignUp}><strong>Create Account</strong></Button>
+			<Button type="submit"><strong>Create Account</strong></Button>
 			<Fields.Description class="px-6 text-center">
 			<Button onclick={change}><strong>Already have an account?</strong></Button>
 			</Fields.Description>
@@ -139,7 +143,7 @@ Login
 			<Card.Title class="text-2xl">Please Login to Start Ranking!</Card.Title>
 		</Card.Header>
 		<Card.Content>
-			<form>
+			<form onsubmit={(event)=>{event.preventDefault();handleSignIn();}}>
 				<FieldGroup>
 					<Field>
 						<FieldLabel for="email">Email</FieldLabel>
@@ -152,7 +156,7 @@ Login
 						<Input bind:value={password1} type="password" required />
 					</Field>
 					<Field>
-						<Button type="submit" onclick={handleSignIn} class="w-full"><strong>Login</strong></Button>
+						<Button type="submit" class="w-full"><strong>Login</strong></Button>
 						<Button type="button" onclick={handelLoginWithGoogle} class="w-full"><strong>Login with Google</strong></Button>
 						<Button onclick={change}><strong>Don't have an account?</strong></Button>
 					</Field>					
