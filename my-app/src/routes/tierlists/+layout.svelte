@@ -22,7 +22,7 @@
 	let tiers = $state<Tier[]>(data.tiers);
 	let categories = $state<string[]>(data.categories);
 
-	let categoryDrafts = $state<string[]>([]);
+	let categoryDrafts = $state<{ original?: string; name: string }[]>([]);
 	let selectedCategory = $state('All tiers');
 	let showArchived = $state(false);
 	let showTierModal = $state(false);
@@ -121,27 +121,41 @@
 	}
 
 	function openCategoryModal() {
-		categoryDrafts = [...categories];
+		categoryDrafts = categories.map(name => ({ original: name, name }));
 		newCategory = '';
 		showCategoryModal = true;
 	}
 
+	function removeCategory(index: number) {
+		if (categoryDrafts.length <= 1) return;
+		const draft = categoryDrafts[index];
+		const name = draft.name.trim() || draft.original || 'this category';
+		const used = tiers.some(tier => tier.category === draft.original);
+		const destination = draft.original === 'Uncategorized' ? 'the first remaining category' : 'Uncategorized';
+		const message = used ? ` Its tier lists will move to ${destination}.` : '';
+		if (!window.confirm(`Delete “${name}” when you save?${message}`)) return;
+		categoryDrafts.splice(index, 1);
+	}
+
 	async function saveCategories(event: SubmitEvent) {
 		event.preventDefault();
-		const nextCategories = categoryDrafts.map((category) => category.trim()).filter(Boolean);
-		const uniqueCategories = [...new Set(nextCategories)];
-		if (uniqueCategories.length === 0) return;
-
-		const categoryMap = new Map(
-			categories.map((category, index) => [category, categoryDrafts[index]?.trim() || uniqueCategories[0]])
-		);
-		tiers = tiers.map((tier) => ({
-			...tier,
-			category: categoryMap.get(tier.category) ?? tier.category
-		}));
-		categories = uniqueCategories;
-		selectedCategory =
-			selectedCategory === 'All tiers' ? selectedCategory : (categoryMap.get(selectedCategory) ?? 'All tiers');
+		const names = categoryDrafts.map(draft => draft.name.trim());
+		if (!names.length || names.some(name => !name)) return;
+		const next = [...new Set(names)];
+		// Map by original name so deleting a row never shifts the other categories.
+		const categoryMap = new Map<string, string>();
+		for (const draft of categoryDrafts) {
+			if (draft.original !== undefined) categoryMap.set(draft.original, draft.name.trim());
+		}
+		tiers = tiers.map(tier => {
+			const category = categoryMap.get(tier.category);
+			if (category !== undefined) return { ...tier, category };
+			const fallback = tier.category === 'Uncategorized' ? next[0] : 'Uncategorized';
+			if (!next.includes(fallback)) next.push(fallback);
+			return { ...tier, category: fallback };
+		});
+		categories = next;
+		selectedCategory = categoryMap.get(selectedCategory) ?? 'All tiers';
 		if (!categories.includes(tierCategory)) tierCategory = categories[0];
 		showCategoryModal = false;
 		await tick();
@@ -161,8 +175,8 @@
 
 	function addCategory() {
 		const category = newCategory.trim();
-		if (!category || categoryDrafts.some((item) => item.toLowerCase() === category.toLowerCase())) return;
-		categoryDrafts = [...categoryDrafts, category];
+		if (!category || categoryDrafts.some((item) => item.name.trim().toLowerCase() === category.toLowerCase())) return;
+		categoryDrafts.push({ name: category });
 		newCategory = '';
 	}
 
@@ -361,18 +375,31 @@
 			<button class="modal-close" aria-label="Close dialog" onclick={() => (showCategoryModal = false)}>×</button>
 			<div class="modal-kicker">MAKE IT YOURS</div>
 			<h2 id="category-title">Edit your categories</h2>
-			<p>Rename or add categories here, then save to apply your changes.</p>
+			<p>Add, rename or delete categories. Save to apply your changes.</p>
 			<form onsubmit={saveCategories}>
 				<div class="category-edit-list">
-					{#each categoryDrafts as category, index}
+					{#each categoryDrafts as category, index (category)}
 						<label class="field-label" for="category-{index}">Category {index + 1}</label>
-						<input
-							id="category-{index}"
-							class="modal-input"
-							bind:value={categoryDrafts[index]}
-							maxlength="32"
-							required
-						/>
+						<div class="category-row">
+							<input
+								id="category-{index}"
+								class="modal-input"
+								bind:value={category.name}
+								maxlength="32"
+								pattern=".*\S.*"
+								required
+							/>
+							<button type="button" class="remove-category"
+								aria-label={`Delete category ${category.name}`}
+								title={categoryDrafts.length === 1 ? 'Keep at least one category' : 'Delete category'}
+								disabled={categoryDrafts.length === 1}
+								onclick={() => removeCategory(index)}>
+								<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+								</svg>
+							</button>
+						</div>
 					{/each}
 				</div>
 				<div class="add-category-field">
@@ -944,6 +971,24 @@
 		display: grid;
 		gap: 5px;
 	}
+
+	.category-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 39px;
+		gap: 7px;
+	}
+
+	.remove-category {
+		display: grid;
+		place-items: center;
+		border: 1px solid #eadad6;
+		border-radius: 6px;
+		color: #a33c30;
+		cursor: pointer;
+	}
+
+	.remove-category:hover:not(:disabled) { background: #fff0eb; }
+	.remove-category:disabled { opacity: 0.35; cursor: not-allowed; }
 
 	.add-category-field {
 		display: flex;

@@ -61,7 +61,7 @@
         </div>
     </div>
     <h2>{tier.title}</h2>
-    <div class="items-count">{tier.items.length} ranked {tier.items.length === 1 ? 'item' : 'items'}</div>
+    <div class="items-count">{tier.items.length} {tier.items.length === 1 ? 'item' : 'items'}</div>
 
     <ol class="ranked-items">
         {#each tier.items.slice(0, 5) as item, index (item.id)}
