@@ -3,7 +3,7 @@
     import ItemImagePicker from './ItemImagePicker.svelte';
 import { type TierItem, newItem, rowItems, reorderRow } from '#lib/tierItems.ts';
 import { dndzone,TRIGGERS,type DndEvent } from 'svelte-dnd-action';
-import { onMount } from 'svelte';
+import { onMount, tick } from 'svelte';
 import interact from 'interactjs';
     type Tier = {
         id: string;
@@ -39,57 +39,81 @@ import interact from 'interactjs';
     let imageName = $state('');
 
   
-    const activeTouchDrags = $state<Record<string, {
+    const activeDrags = $state<Record<string, {
         itemId: string;
         name: string;
         image?: string;
         x: number;
         y: number;
+        target?: Rank;
+        beforeId?: string;
     }>>({});
     
 
 
-let previewByRank = $state<Partial<Record<Rank,TierItem[]>>>({});
-function itemsFor(rank: Rank) {
-    const items = previewByRank[rank] ?? rowItems(tier.items, rank);
-    const result: TierItem[] = [];
+// The drag library mutates its temporary placeholder after the drag starts.
+let previewByRank = $state.raw<Partial<Record<Rank, TierItem[]>>>({});
 
-    for (const item of items) {
-        const added = result.some((other) => other.id === item.id);
-        if (!added) {
-            result.push(item)
-        }
+function uniqueItems(items: TierItem[]) {
+    const seen = new Set<string>();
+    return items.filter(item => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+    });
+}
+function itemsFor(rank: Rank) {
+    const preview = previewByRank[rank];
+    if (preview) return uniqueItems(preview);
+    const row = rowItems(tier.items, rank);
+    for (const drag of Object.values(activeDrags)) {
+        if (drag.target !== rank) continue;
+        const item = tier.items.find(entry => entry.id === drag.itemId);
+        if (!item) continue;
+        const old = row.findIndex(entry => entry.id === item.id);
+        if (old >= 0) row.splice(old, 1);
+        const index = row.findIndex(entry => entry.id === drag.beforeId);
+        row.splice(index < 0 ? row.length : index, 0, item);
     }
-    return result
+    return uniqueItems(row);
 }
 
-// Use the actual release point, including when the pointer moves faster than the preview.
-function dropAtPoint(itemId: string, x: number, y: number) {
-    const zone = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-rank]');
+// Keep the original drag handle mounted while a cross-row preview is visible.
+function hiddenSource(item: TierItem, rank: Rank) {
+    const drag = activeDrags[item.id];
+    return drag?.target !== undefined && drag.target !== rank;
+}
+
+function previewPointer(drag: (typeof activeDrags)[string]) {
+    const zone = document.elementFromPoint(drag.x, drag.y)?.closest<HTMLElement>('[data-rank]');
     const rank = zone?.dataset.rank as Rank | undefined;
-    const item = tier.items.find(entry => entry.id === itemId);
-    if (!zone || !rank || !item) return false;
-
-    const row = rowItems(tier.items, rank).filter(entry => entry.id !== itemId);
-    const ids = new Set(row.map(entry => entry.id));
+    if (!zone || !rank) {
+        drag.target = undefined;
+        drag.beforeId = undefined;
+        return;
+    }
     const cards = Array.from(zone.querySelectorAll<HTMLElement>(':scope > [data-item-id]'))
-        .filter(card => ids.has(card.dataset.itemId!));
-    if (cards.length !== row.length) return false;
-
-    // Pick the closest visual line, then compare against card midpoints.
-    const boxes = cards.map(card => card.getBoundingClientRect());
-    const distance = (box: DOMRect) => Math.max(box.top - y, y - box.bottom, 0);
+        .filter(card => card.offsetWidth > 0);
+    // Hit-test the final layout, independent of the slide animation.
+    const bounds = zone.getBoundingClientRect();
+    const boxes = cards.map(card => new DOMRect(
+        bounds.left + zone.clientLeft + card.offsetLeft,
+        bounds.top + zone.clientTop + card.offsetTop,
+        card.offsetWidth, card.offsetHeight
+    ));
+    const slot = boxes[cards.findIndex(card => card.dataset.itemId === drag.itemId)];
+    if (drag.target === rank && slot && drag.x >= slot.left && drag.x <= slot.right &&
+        drag.y >= slot.top && drag.y <= slot.bottom) return;
+    const distance = (box: DOMRect) => Math.max(box.top - drag.y, drag.y - box.bottom, 0);
     const line = boxes.reduce<DOMRect | undefined>((best, box) =>
         !best || distance(box) < distance(best) ? box : best, undefined);
-    let index = 0;
-    if (line) {
-        index = boxes.findIndex(box => box.top >= line.bottom ||
-            (box.bottom > line.top && x < box.left + box.width / 2));
-        if (index < 0) index = row.length;
-    }
-    row.splice(index, 0, item);
-    saveOrder(rank, row);
-    return true;
+    const index = line ? boxes.findIndex((box, i) => box.top >= line.bottom ||
+        (box.bottom > line.top && drag.x < box.left + box.width * (i === 0 ? 0.8 : 0.5))) : -1;
+    // Anchor to a stationary item so two fingers can move independently.
+    const before = cards.slice(index < 0 ? cards.length : index)
+        .find(card => !activeDrags[card.dataset.itemId!]);
+    drag.target = rank;
+    drag.beforeId = before?.dataset.itemId;
 }
 
 function saveOrder(rank: Rank, items: TierItem[]) {
@@ -98,19 +122,49 @@ function saveOrder(rank: Rank, items: TierItem[]) {
     void onUpdate({ ...tier, items: reorderRow(tier.items, rank, items) });
 }
 
-let releasePoint: { x: number; y: number } | undefined;
-function rememberRelease(event: MouseEvent) {
-    releasePoint = { x: event.clientX, y: event.clientY };
-}
-
 let useInteractForTouch = $state(false);
 onMount(() => {
+    // The export copy must not register a second set of touch listeners.
+    if (!notExportItem) return;
     useInteractForTouch = window.matchMedia('(pointer: coarse)').matches;
-    if (!useInteractForTouch) 
-        return;
     interact.maxInteractions(2);
 
-    const cards = interact('.rank-item.touch-drag-handle').draggable({
+    const board = document.getElementById('tierboard')!;
+    // Interact handles pointer movement. Keep dndzone for keyboard sorting.
+    function skipMouseDrag(event: MouseEvent) {
+        if (event.target instanceof Element && event.target.closest('.rank-item')) {
+            event.stopPropagation();
+        }
+    }
+    board.addEventListener('mousedown', skipMouseDrag, true);
+
+    function refreshPreviews() {
+        let changed = false;
+        for (const drag of Object.values(activeDrags)) {
+            const { target, beforeId } = drag;
+            previewPointer(drag);
+            if (target !== drag.target || beforeId !== drag.beforeId) changed = true;
+        }
+        if (!changed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const siblings = Array.from(board.querySelectorAll<HTMLElement>('[data-item-id]'))
+            .filter(card => !activeDrags[card.dataset.itemId!] && card.offsetWidth)
+            .map(card => ({ card, from: card.getBoundingClientRect() }));
+        void tick().then(() => {
+            for (const { card, from } of siblings) {
+                if (!card.isConnected || activeDrags[card.dataset.itemId!]) continue;
+                const to = card.getBoundingClientRect();
+                const dx = from.left - to.left;
+                const dy = from.top - to.top;
+                if (dx || dy) card.animate([
+                    { translate: `${dx}px ${dy}px` }, { translate: '0 0' }
+                ], { duration: 115, easing: 'ease-out' });
+            }
+        });
+    }
+
+    const cards = interact('#tierboard .rank-item.touch-drag-handle').draggable({
+        autoScroll: { enabled: true, container: window, margin: 60, speed: 450 },
         max: 2,
         maxPerElement:1,
         ignoreFrom: '.delete-item',
@@ -122,47 +176,47 @@ onMount(() => {
                 if (!item) 
                     return;
                 draggedImages.add(item.id);
-                activeTouchDrags[item.id] = {
+                activeDrags[item.id] = {
                     itemId: item.id,
                     name: item.name,
                     image: item.image,
                     x: event.clientX,
                     y: event.clientY
                 };
+                refreshPreviews();
             },
-             
-    
-                move(event) {
-                                const itemId = (event.target as HTMLElement).dataset.itemId;
-                                const drag = itemId ?activeTouchDrags[itemId] :undefined;
-                                if (!drag) 
-                                    return;
-
-                                drag.x =event.clientX;
-                                drag.y=event.clientY;
-                        },
+            move(event) {
+                const id = (event.target as HTMLElement).dataset.itemId;
+                const drag = id && activeDrags[id];
+                if (!drag) return;
+                drag.x = event.clientX;
+                drag.y = event.clientY;
+                refreshPreviews();
+            },
             end(event) {
-                            const itemId = (event.target as HTMLElement).dataset.itemId;
-                            if (!itemId || !activeTouchDrags[itemId]) 
-                                return;
-
-                            delete activeTouchDrags[itemId];
-                            dropAtPoint(itemId, event.clientX, event.clientY);
-                        
-        }
+                const id = (event.target as HTMLElement).dataset.itemId;
+                if (!id || !activeDrags[id]) return;
+                const rank = activeDrags[id].target;
+                const row = rank && itemsFor(rank).filter(entry =>
+                    entry.id === id || entry.rank === rank);
+                delete activeDrags[id];
+                if (rank && row) saveOrder(rank, row);
+            }
         }
     });
 
-    return () => cards.unset();
-
-
+    window.addEventListener('scroll', refreshPreviews, { passive: true });
+    return () => {
+        board.removeEventListener('mousedown', skipMouseDrag, true);
+        window.removeEventListener('scroll', refreshPreviews);
+        cards.unset();
+    };
 });
 
 function previewDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
 
-    if (event.detail.info.trigger === TRIGGERS.DRAG_STARTED) releasePoint = undefined;
     draggedImages.add(String(event.detail.info.id));
-    previewByRank[rank] = event.detail.items;
+    previewByRank = { ...previewByRank, [rank]: event.detail.items };
 }
 function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
     const { items, info } = event.detail;
@@ -171,10 +225,8 @@ function saveDrop(rank: Rank, event: CustomEvent<DndEvent<TierItem>>) {
     if (info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) 
         return;
 
-    const point = releasePoint;
-    releasePoint = undefined;
-    if (point && dropAtPoint(String(info.id), point.x, point.y)) return;
-    if (items.some(item => item.id === info.id)) saveOrder(rank, items);
+    // The library replaces its preview slot with the dragged item on finalize.
+    if (items.some(item => item.id === info.id)) saveOrder(rank, uniqueItems(items));
 }
 
 async function addItem(event: SubmitEvent) {
@@ -201,7 +253,8 @@ async function addItem(event: SubmitEvent) {
 }
 
 async function deleteItem(target: TierItem) {
-    if (target.image && !window.confirm('Delete this image from the tier list? This cannot be undone.')) return;
+    const label = target.image ? 'this image' : `“${target.name}”`;
+    if (!window.confirm(`Delete ${label} from the tier list? This cannot be undone.`)) return;
 
     await onUpdate({
         ...tier,
@@ -221,7 +274,7 @@ async function deleteItem(target: TierItem) {
     }
 </script>
 
-<svelte:window onmouseupcapture={rememberRelease} />
+
 
 {#snippet thumbnail(item: TierItem)}
     <button type="button" class="zoom" aria-label={`View full image: ${item.name}`}
@@ -261,7 +314,8 @@ async function deleteItem(target: TierItem) {
                 {#each itemsFor(rank.label) as item (item.id)}
                     <div class="rank-item touch-drag-handle" class:image-only={!!item.image}
                     data-item-id={item.id}
-                    class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}>
+                    class:hidden-source={hiddenSource(item, rank.label)}
+                    class:touch-dragging={!!activeDrags[item.id]}>
                         {#if item.image}
                             {@render thumbnail(item)}
                         {:else}
@@ -293,7 +347,8 @@ async function deleteItem(target: TierItem) {
         {#each itemsFor('unranked') as item (item.id)}
             <div class="rank-item touch-drag-handle" class:image-only={!!item.image}
                         data-item-id={item.id}
-                        class:touch-dragging={Object.values(activeTouchDrags).some((drag) => drag.itemId ===item.id)}
+                    class:hidden-source={hiddenSource(item, 'unranked')}
+                    class:touch-dragging={!!activeDrags[item.id]}
                         aria-label={`Drag ${item.name}`}
                 >
                 {#if item.image}
@@ -311,7 +366,7 @@ async function deleteItem(target: TierItem) {
     </div>
 </section>
 
-{#each Object.values(activeTouchDrags) as drag (drag.itemId)}
+{#each Object.values(activeDrags) as drag (drag.itemId)}
     <div
         class="rank-item" class:image-only={!!drag.image}
         aria-hidden="true"
@@ -429,6 +484,9 @@ async function deleteItem(target: TierItem) {
         font-size: 28px;
         font-weight: 800;
         text-shadow: 0 1px rgba(255, 255, 255, 0.35);
+    }
+    .tier-items, .unranked-items {
+        position: relative;
     }
     .tier-items {
         display: flex;
@@ -610,12 +668,12 @@ async function deleteItem(target: TierItem) {
         padding: 10px;
     }
 
-    .drag-over {
-        background: #edf3f8;
-        outline: 2px dashed #183153;
-        outline-offset: -3px;
+    .rank-item.hidden-source {
+        display: none;
     }
+
     .touch-dragging {
-    opacity: 0;
-}
+        opacity: 0.4;
+        outline: 2px dashed #2563eb;
+    }
 </style>
