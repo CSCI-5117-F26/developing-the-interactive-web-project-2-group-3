@@ -45,6 +45,8 @@ import interact from 'interactjs';
         image?: string;
         x: number;
         y: number;
+        offsetX: number;
+        offsetY: number;
         target?: Rank;
         beforeId?: string;
     }>>({});
@@ -85,6 +87,9 @@ function hiddenSource(item: TierItem, rank: Rank) {
 }
 
 function previewPointer(drag: (typeof activeDrags)[string]) {
+    // Track the center of the visible tile, even when grabbed near an edge.
+    const x = drag.x + (drag.image ? 32 - drag.offsetX : 0);
+    const y = drag.y + (drag.image ? 32 - drag.offsetY : 0);
     const zone = document.elementFromPoint(drag.x, drag.y)?.closest<HTMLElement>('[data-rank]');
     const rank = zone?.dataset.rank as Rank | undefined;
     if (!zone || !rank) {
@@ -101,14 +106,20 @@ function previewPointer(drag: (typeof activeDrags)[string]) {
         bounds.top + zone.clientTop + card.offsetTop,
         card.offsetWidth, card.offsetHeight
     ));
-    const slot = boxes[cards.findIndex(card => card.dataset.itemId === drag.itemId)];
-    if (drag.target === rank && slot && drag.x >= slot.left && drag.x <= slot.right &&
-        drag.y >= slot.top && drag.y <= slot.bottom) return;
-    const distance = (box: DOMRect) => Math.max(box.top - drag.y, drag.y - box.bottom, 0);
+    const slotIndex = cards.findIndex(card => card.dataset.itemId === drag.itemId);
+    const slot = boxes[slotIndex];
+    if (drag.target === rank && slot && x >= slot.left && x <= slot.right &&
+        y >= slot.top && y <= slot.bottom) return;
+    const distance = (box: DOMRect) => Math.max(box.top - y, y - box.bottom, 0);
     const line = boxes.reduce<DOMRect | undefined>((best, box) =>
         !best || distance(box) < distance(best) ? box : best, undefined);
-    const index = line ? boxes.findIndex((box, i) => box.top >= line.bottom ||
-        (box.bottom > line.top && drag.x < box.left + box.width * (i === 0 ? 0.8 : 0.5))) : -1;
+    // Entering a neighbour from either side should push it out of the way.
+    const index = line ? boxes.findIndex((box, i) => {
+        if (box.top >= line.bottom) return true;
+        if (box.bottom <= line.top) return false;
+        const threshold = slotIndex < 0 ? (i === 0 ? 0.8 : 0.55) : i < slotIndex ? 0.8 : 0.2;
+        return x < box.left + box.width * threshold;
+    }) : -1;
     // Anchor to a stationary item so two fingers can move independently.
     const before = cards.slice(index < 0 ? cards.length : index)
         .find(card => !activeDrags[card.dataset.itemId!]);
@@ -176,7 +187,10 @@ onMount(() => {
                 if (!item) 
                     return;
                 draggedImages.add(item.id);
+                const rect = (event.target as HTMLElement).getBoundingClientRect();
                 activeDrags[item.id] = {
+                    offsetX: event.clientX - rect.left,
+                    offsetY: event.clientY - rect.top,
                     itemId: item.id,
                     name: item.name,
                     image: item.image,
@@ -370,14 +384,14 @@ async function deleteItem(target: TierItem) {
     <div
         class="rank-item" class:image-only={!!drag.image}
         aria-hidden="true"
-        style="position: fixed; z-index: 1000; pointer-events: none;"
-        style:left={`${drag.x + 12}px`}
-        style:top={`${drag.y + 12}px`}
+        style="position: fixed; margin: 0; z-index: 1000; pointer-events: none; opacity: 0.85;"
+        style:left={`${drag.x - drag.offsetX}px`}
+        style:top={`${drag.y - drag.offsetY}px`}
     >
         {#if drag.image}
             <img class="item-image" src={drag.image} alt="" draggable="false" />
         {:else}
-            {drag.name}
+            <span class="text-item">{drag.name}</span>
         {/if}
     </div>
 {/each}
@@ -407,7 +421,7 @@ async function deleteItem(target: TierItem) {
         padding: 0;
         border: 0;
         background: transparent;
-        cursor: zoom-in;
+        cursor: grab;
     }
 
     dialog {
@@ -583,7 +597,8 @@ async function deleteItem(target: TierItem) {
 
     .rank-item.image-only {
         position: relative;
-        width: fit-content;
+        width: 64px;
+        height: 64px;
         flex: 0 0 auto;
         padding: 0;
         border: 0;
