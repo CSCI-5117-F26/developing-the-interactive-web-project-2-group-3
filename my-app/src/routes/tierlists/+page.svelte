@@ -150,6 +150,12 @@
 			<span class="toolbar-divider">·</span>
 			{showArchived ? 'Archived' : 'Recently updated'}
 		</div>
+		<input
+			class="search-input"
+			type="search"
+			bind:value={query}
+			placeholder="Search tiers or items…"
+			aria-label="Search tiers or items"/>
 	</div>
 
 	{#if visibleTiers.length > 0}
@@ -277,6 +283,24 @@
 
 	.toolbar-divider {
 		color: #c1c0b8;
+	}
+
+	.search-input {
+		width: 240px;
+		min-width: 0;
+		height: 36px;
+		padding: 0 12px;
+		border: 1px solid #d7dde5;
+		border-radius: 4px;
+		background: #fff;
+		color: #183153;
+		font: inherit;
+		font-size: 14px;
+	}
+
+	.search-input:focus {
+		border-color: #52677f;
+		outline: 2px solid #52677f44;
 	}
 
 	.board-hint {
@@ -423,6 +447,15 @@
 
 		.add-card {
 			min-height: 110px;
+		}
+
+		.board-toolbar {
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.search-input {
+			width: 100%;
 		}
 
 		.board-footer {
